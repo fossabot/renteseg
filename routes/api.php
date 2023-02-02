@@ -20,12 +20,14 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('/v1/imei/authorization/report/user', function()
 {
-    return 'hola mundo';
+    return json_encode(['status', 'message' => 'hola mundo']);
 });
+
 Route::post('/v1/imei/authorization/report', function()
 {
-    return 'hola mundo';
+    return json_encode(['status', 'message' => 'hola mundo']);
 });
+
 Route::post('/v1/v1/daily/validation', function(){
-    return 'hola mundo';
+    return json_encode(['status', 'message' => 'hola mundo']);
 });
