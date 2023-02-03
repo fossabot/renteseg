@@ -17,7 +17,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::post('/v2/imei/authorization/report/user', function()
+Route::get('/v2/imei/authorization/report/user', function()
 {
     return json_encode(['status', 'message' => 'hola mundo']);
 });
