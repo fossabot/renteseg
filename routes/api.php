@@ -20,14 +20,39 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('/v1/imei/authorization/report/user', function()
 {
-    return json_encode(['status', 'message' => 'hola mundo']);
+    return json_encode([
+            'fechaMensaje' => '20221027101251',
+            'codigoMensaje' => '101',
+            "idProceso" => "545488841484",
+            "numServicio" => "985623698",
+            "imsi" => "498815265402728",
+            "imei" => "498815265402728",
+            "medioReporte" => "1",
+            "fuenteReporte" => "2",
+            "motivoReporte" => "P",
+            "fechaReporte" => "20221027101251",
+            "nombreUsuario" => "Carlos",
+            "apellidoPaternoUsuario" => "Borja",
+            "apellidoMaternoUsuario" => "Grado",
+            "tipoDocumento" => "1",
+            "numeroDocumento" => "534652504"
+        ]);
+       
 });
 
 Route::post('/v1/imei/authorization/report', function()
 {
-    return json_encode(['status', 'message' => 'hola mundo']);
+    return json_encode([
+        "fechaMensaje" => "20221027101251",
+        "codigoMensaje" => "102",
+        "idProceso" => "8784884848"
+    ]);
 });
 
-Route::post('/v1/v1/daily/validation', function(){
-    return json_encode(['status', 'message' => 'hola mundo']);
+Route::post('/v1/daily/validation', function(){
+    return json_encode([
+        "fechaMensaje" => "20221027101251",
+        "codigoMensaje" => "102",
+        "idProceso" => "8784884848"
+    ]);
 });
