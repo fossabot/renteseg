@@ -16,3 +16,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Routes added by AuthleteAuthorizationServerCommand.
+Route::get('/.well-known/openid-configuration', '\App\Http\Controllers\Authlete\ConfigurationController');
+Route::get('/authorization', '\App\Http\Controllers\Authlete\AuthorizationController');
+Route::post('/authorization', '\App\Http\Controllers\Authlete\AuthorizationController');
+Route::post('/authorization/decision', '\App\Http\Controllers\Authlete\AuthorizationDecisionController');
+
+Route::post('/v2/imei/authorization/report/user', function()
+{
+    return json_encode(['status', 'message' => 'hola mundo']);
+});
