@@ -53,6 +53,7 @@ Route::post('/v1/daily/validation', function(){
     return json_encode([
         "fechaMensaje" => "20221027101251",
         "codigoMensaje" => "102",
-        "idProceso" => "8784884848"
+        "idProceso" => "8784884848",
+        "respuesta" => "01"
     ]);
 });
