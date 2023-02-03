@@ -13,8 +13,12 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
+Route::get('/3', function () {
     return view('welcome');
+});
+
+Route::get('/2', function () {
+    echo "asdasd";
 });
 
 Route::get('/v2/imei/authorization/report/user', function()
