@@ -18,7 +18,16 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::post('/v1/imei/authorization/report/user', function()
+Route::get('/auth/realms/renteseg/protocol/openid-connect/token', function()
+{
+    return json_encode([
+        "fechaMensaje" => "20221027101251",
+        "codigoMensaje" => "102",
+        "idProceso" => "8784884848"
+    ]);
+});
+
+Route::post('/imei/authorization/report/user', function()
 {
     return json_encode([
             'fechaMensaje' => '20221027101251',
@@ -37,10 +46,9 @@ Route::post('/v1/imei/authorization/report/user', function()
             "tipoDocumento" => "1",
             "numeroDocumento" => "534652504"
         ]);
-       
 });
 
-Route::post('/v1/imei/authorization/report', function()
+Route::post('/imei/authorization/report', function()
 {
     return json_encode([
         "fechaMensaje" => "20221027101251",
@@ -49,7 +57,7 @@ Route::post('/v1/imei/authorization/report', function()
     ]);
 });
 
-Route::post('/v1/daily/validation', function(){
+Route::post('/daily/validation', function(){
     return json_encode([
         "fechaMensaje" => "20221027101251",
         "codigoMensaje" => "102",
