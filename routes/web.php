@@ -1,4 +1,7 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +21,7 @@ Route::get('/', function () {
 });
 
 Route::get('/login', function () {
+
     return json_encode([
         "respuesta" => "No autorizado",
 
