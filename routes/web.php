@@ -13,13 +13,16 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/3', function () {
+Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/2', function () {
-    echo "asdasd";
-});
+Route::get('/login', function () {
+    return json_encode([
+        "respuesta" => "No autorizado",
+
+    ]);
+})->name('login');
 
 Route::get('/v2/imei/authorization/report/user', function()
 {

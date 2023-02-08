@@ -37,8 +37,8 @@ Route::post('/v1/imei/authorization/report/user', function()
             "tipoDocumento" => "1",
             "numeroDocumento" => "534652504"
         ]);
-       
-});
+
+})->middleware('cliente');
 
 Route::post('/v1/imei/authorization/report', function()
 {
@@ -47,7 +47,7 @@ Route::post('/v1/imei/authorization/report', function()
         "codigoMensaje" => "102",
         "idProceso" => "8784884848"
     ]);
-});
+})->middleware('cliente');
 
 Route::post('/v1/daily/validation', function(){
     return json_encode([
@@ -56,4 +56,4 @@ Route::post('/v1/daily/validation', function(){
         "idProceso" => "8784884848",
         "respuesta" => "01"
     ]);
-});
+})->middleware('cliente');
