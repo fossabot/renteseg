@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\FormatoDiecinueveController;
+use App\Http\Controllers\FormatoTresContoller;
+use App\Http\Controllers\TestBloqueoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -57,3 +60,17 @@ Route::post('/v1/daily/validation', function(){
         "respuesta" => "01"
     ]);
 })->middleware('cliente');
+
+
+Route::prefix('/formato3')->group(function(){
+    Route::post('/data',[FormatoTresContoller::class,'data']);
+    Route::post('/create',[FormatoTresContoller::class,'store']);
+});
+Route::prefix('/formato19')->group(function(){
+    Route::post('/data',[FormatoDiecinueveController::class,'data']);
+    Route::post('/create',[FormatoDiecinueveController::class,'store']);
+});
+
+
+Route::post('/v1/imei/block/unblock',[TestBloqueoController::class,'block_unblock']);
+Route::post('/v1/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
