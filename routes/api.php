@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Formato17;
+use App\Http\Controllers\rentesegApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
-});
+})->middleware('cliente');
 
 Route::get('/auth/realms/renteseg/protocol/openid-connect/token', function()
 {
@@ -25,7 +27,7 @@ Route::get('/auth/realms/renteseg/protocol/openid-connect/token', function()
         "codigoMensaje" => "102",
         "idProceso" => "8784884848"
     ]);
-});
+})->middleware('cliente');
 
 Route::post('/imei/authorization/report/user', function()
 {
@@ -46,7 +48,8 @@ Route::post('/imei/authorization/report/user', function()
             "tipoDocumento" => "1",
             "numeroDocumento" => "534652504"
         ]);
-});
+
+})->middleware('cliente');
 
 Route::post('/imei/authorization/report', function()
 {
@@ -55,7 +58,7 @@ Route::post('/imei/authorization/report', function()
         "codigoMensaje" => "102",
         "idProceso" => "8784884848"
     ]);
-});
+})->middleware('cliente');
 
 Route::post('/daily/validation', function(){
     return json_encode([
@@ -64,4 +67,12 @@ Route::post('/daily/validation', function(){
         "idProceso" => "8784884848",
         "respuesta" => "01"
     ]);
-});
+})->middleware('cliente');
+
+Route::post('/formato_17', [Formato17::class, 'formato17']);
+
+Route::post('/rentesegGetToken', [rentesegApiController::class, 'getToken']);
+Route::get('/rentesegGetSequence', [rentesegApiController::class, 'rentesegSecuencia']);
+Route::post('/rentesegGetEffectiveDate', [rentesegApiController::class, 'rentesegEffectiveDate']);
+Route::post('/rentesegGetUnblock', [rentesegApiController::class, 'rentesegUnblock']);
+Route::post('/rentesegGetLine', [rentesegApiController::class, 'rentesegLine']);
