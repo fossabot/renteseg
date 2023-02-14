@@ -72,5 +72,5 @@ Route::prefix('/formato19')->group(function(){
 });
 
 
-Route::post('/v1/imei/block/unblock',[TestBloqueoController::class,'block_unblock']);
-Route::post('/v1/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
+Route::post('/imei/block/unblock',[TestBloqueoController::class,'block_unblock']);
+Route::post('/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
