@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Formato17;
-use App\Http\Controllers\rentesegApiController;
+use App\Http\Controllers\RentesegApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -71,8 +71,8 @@ Route::post('/daily/validation', function(){
 
 Route::post('/formato_17', [Formato17::class, 'formato17']);
 
-Route::post('/rentesegGetToken', [rentesegApiController::class, 'getToken']);
-Route::get('/rentesegGetSequence', [rentesegApiController::class, 'rentesegSecuencia']);
-Route::post('/rentesegGetEffectiveDate', [rentesegApiController::class, 'rentesegEffectiveDate']);
-Route::post('/rentesegGetUnblock', [rentesegApiController::class, 'rentesegUnblock']);
-Route::post('/rentesegGetLine', [rentesegApiController::class, 'rentesegLine']);
+Route::post('/rentesegGetToken', [RentesegApiController::class, 'getToken']);
+Route::get('/rentesegGetSequence', [RentesegApiController::class, 'rentesegSecuencia']);
+Route::post('/rentesegGetEffectiveDate', [RentesegApiController::class, 'rentesegEffectiveDate']);
+Route::post('/rentesegGetUnblock', [RentesegApiController::class, 'rentesegUnblock']);
+Route::post('/rentesegGetLine', [RentesegApiController::class, 'rentesegLine']);

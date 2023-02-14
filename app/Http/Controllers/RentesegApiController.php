@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Psy\Util\Json;
 
-class rentesegApiController extends Controller
+class RentesegApiController extends Controller
 {
     /**
      * Display a listing of the resource.
