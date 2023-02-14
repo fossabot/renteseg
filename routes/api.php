@@ -95,3 +95,6 @@ Route::post('/rentesegGetEffectiveDate', [rentesegApiController::class, 'rentese
 Route::post('/rentesegGetUnblock', [rentesegApiController::class, 'rentesegUnblock']);
 Route::post('/rentesegGetLine', [rentesegApiController::class, 'rentesegLine']);
 
+Route::post('/imei/block/unblock',[TestBloqueoController::class,'block_unblock']);
+Route::post('/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
+
