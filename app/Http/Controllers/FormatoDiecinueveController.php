@@ -63,7 +63,7 @@ class FormatoDiecinueveController extends Controller
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
-        CURLOPT_URL => 'http://10.1.129.101/api/v1/imei/effectivedate',
+        CURLOPT_URL => 'http://10.1.129.101:9000/api/v1/imei/effectivedate',
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_ENCODING => '',
         CURLOPT_MAXREDIRS => 10,
