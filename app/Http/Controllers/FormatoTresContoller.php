@@ -53,23 +53,23 @@ public function store(FormatotresRequeste $request){
    /*  return $formato?1:0; */
 
     if($formatotres){
-        $response=json_decode($this->enviar_formato3($formatotres));
+        $response=$this->enviar_formato3($formatotres);
         $accimei='';
         $accservi='';
         $imeid='';
         $cod_err='';
         $cod="correcto";
       /*   dd($response); */
-        if(array_key_exists('imei', $response)){
+        if(property_exists($response,'imei')){
            $imeid=$response->imei;
         }
-        if(array_key_exists('accionImei', $response)){
+        if(property_exists($response,'accionImei')){
             $accimei=$response->accionImei;
          }
-         if(array_key_exists('“accionServicio”', $response)){
-            $accservi=$response->“accionServicio”;
+         if(property_exists($response,'accionServicio')){
+            $accservi=$response->accionServicio;
          }
-         if(array_key_exists('codigoRechazo', $response)){
+         if(property_exists($response,'codigoRechazo')){
             $cod_err=$response->codigoRechazo;
             $cod=$response->codigoRechazo;
          }
@@ -95,18 +95,17 @@ public function store(FormatotresRequeste $request){
 }
 
 function enviar_formato3($formato){
-    return     json_encode([
-        "fechaMensaje"=>"20221027101251",
-        "codigoMensaje"=>"103",
-        "idProceso"=>"545488841484",
-        "imei"=>"498815265402728",
-        "accionImei"=> "B",
-        "accionServicio"=> "SSP",
 
-        //junior
+    $test=new stdClass(); //creamos el objeto para enviar la data
+    $test->fechaMensaje="20221027101251";
+    $test->codigoMensaje="103";
+    $test->idProceso="545488841484";
+    $test->imei="498815265402728";
+    $test->accionImei="B";
+    $test->accionServicio="SSP";
 
-   /*      "codigoRechazo"=>"VALLN000050" */
-    ]);
+    return  $test;
+    
 /*     $curl = curl_init();
 
     curl_setopt_array($curl, array(
