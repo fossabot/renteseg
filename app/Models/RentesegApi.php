@@ -31,10 +31,11 @@ class RentesegApi extends Model
         curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
 
         $token = curl_exec($curl);
+        $json_decode=json_decode($token)->access_token;
         $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         curl_close($curl);
-        return ['token' => $token, 'httpcode' => $httpcode];
+        return ['token' => $json_decode, 'httpcode' => $httpcode];
     }
 
     public static function getSecuencia($token)
