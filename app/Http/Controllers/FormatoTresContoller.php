@@ -102,6 +102,9 @@ function enviar_formato3($formato){
         "imei"=>"498815265402728",
         "accionImei"=> "B",
         "accionServicio"=> "SSP",
+
+        //junior
+
    /*      "codigoRechazo"=>"VALLN000050" */
     ]);
 /*     $curl = curl_init();
