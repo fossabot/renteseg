@@ -5,8 +5,7 @@ use App\Http\Controllers\FormatoDiecinueveController;
 use App\Http\Controllers\FormatoTresContoller;
 use App\Http\Controllers\TestBloqueoController;
 use App\Http\Controllers\Formato17;
-use App\Http\Controllers\rentesegApiController;
-
+use App\Http\Controllers\RentesegApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -88,13 +87,12 @@ Route::post('/v1/imei/block/unblock',[TestBloqueoController::class,'block_unbloc
 Route::post('/v1/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
 
 Route::post('/formato_17', [Formato17::class, 'formato17']);
-
-Route::post('/rentesegGetToken', [rentesegApiController::class, 'getToken']);
-Route::get('/rentesegGetSequence', [rentesegApiController::class, 'rentesegSecuencia']);
-Route::post('/rentesegGetEffectiveDate', [rentesegApiController::class, 'rentesegEffectiveDate']);
-Route::post('/rentesegGetUnblock', [rentesegApiController::class, 'rentesegUnblock']);
-Route::post('/rentesegGetLine', [rentesegApiController::class, 'rentesegLine']);
-
 Route::post('/imei/block/unblock',[TestBloqueoController::class,'block_unblock']);
 Route::post('/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
+
+Route::post('/rentesegGetToken', [RentesegApiController::class, 'getToken']);
+Route::get('/rentesegGetSequence', [RentesegApiController::class, 'rentesegSecuencia']);
+Route::post('/rentesegGetEffectiveDate', [RentesegApiController::class, 'rentesegEffectiveDate']);
+Route::post('/rentesegGetUnblock', [RentesegApiController::class, 'rentesegUnblock']);
+Route::post('/rentesegGetLine', [RentesegApiController::class, 'rentesegLine']);
 
