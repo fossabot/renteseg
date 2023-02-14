@@ -42,6 +42,8 @@ class RentesegApiController extends Controller
         //     "motivoBloqDesbloq" => "BSP"
         // ]'
 
+        //Junior
+
         $token = RentesegApi::getToken([]);
         $validator = Validator::make($request->all(), [
             'fechaMensaje' => 'required',
