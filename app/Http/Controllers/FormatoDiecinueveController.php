@@ -38,9 +38,9 @@ class FormatoDiecinueveController extends Controller
 
         $formdiecnu=formatodicinueve::create($request->all());
        if($formdiecnu){
-            $response=json_decode($this->enviar_formato19($formdiecnu));
+            $response=$this->enviar_formato19($formdiecnu);
             $cod="Correcto";
-            if(array_key_exists('codigoRechazo', $response)){
+            if(property_exists($response,'codigoRechazo')){
 
                 $cod=$response->codigoRechazo;
             }
@@ -60,13 +60,16 @@ class FormatoDiecinueveController extends Controller
     }
 
     function enviar_formato19($formato){
-        return     json_encode([
-            "fechaMensaje"=>"20221027101251",
-            "codigoMensaje"=>"102",
-            "idProceso"=>"8784884848",
-            "codigoRechazo"=>"RENRC000006"
-       /*      "codigoRechazo"=>"VALLN000050" */
-        ]);
+
+        $test=new stdClass(); //creamos el objeto para enviar la data
+        $test->fechaMensaje="20221027101251";
+        $test->codigoMensaje="102";
+        $test->idProceso="8784884848";
+        $test->codigoRechazo="RENRC000006";
+
+
+        return  $test;
+
 
 
 
