@@ -38,7 +38,7 @@ class FormatoDiecinueveController extends Controller
 
         $formdiecnu=formatodicinueve::create($request->all());
        if($formdiecnu){
-            $response=$this->enviar_formato19($formdiecnu);
+            $response=json_decode($this->enviar_formato19($formdiecnu));
             $cod="Correcto";
             if(array_key_exists('codigoRechazo', $response)){
 
@@ -60,7 +60,17 @@ class FormatoDiecinueveController extends Controller
     }
 
     function enviar_formato19($formato){
-        $curl = curl_init();
+        return     json_encode([
+            "fechaMensaje"=>"20221027101251",
+            "codigoMensaje"=>"102",
+            "idProceso"=>"8784884848",
+            "codigoRechazo"=>"RENRC000006"
+       /*      "codigoRechazo"=>"VALLN000050" */
+        ]);
+
+
+
+/*         $curl = curl_init();
 
         curl_setopt_array($curl, array(
         CURLOPT_URL => 'http://10.1.129.101:9000/api/v1/imei/effectivedate',
@@ -80,6 +90,6 @@ class FormatoDiecinueveController extends Controller
             $response = curl_exec($curl);
 
             curl_close($curl);
-            return json_decode($response);
+            return json_decode($response); */
     }
 }

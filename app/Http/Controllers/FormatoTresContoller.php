@@ -6,6 +6,7 @@ use App\Http\Requests\FormatotresRequeste;
 use App\Models\formatocuatro;
 use App\Models\formatotres;
 use GuzzleHttp\Client;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
 use PharIo\Manifest\RequiresElement;
@@ -52,13 +53,13 @@ public function store(FormatotresRequeste $request){
    /*  return $formato?1:0; */
 
     if($formatotres){
-        $response=$this->enviar_formato3($formatotres);
+        $response=json_decode($this->enviar_formato3($formatotres));
         $accimei='';
         $accservi='';
         $imeid='';
         $cod_err='';
         $cod="correcto";
-
+      /*   dd($response); */
         if(array_key_exists('imei', $response)){
            $imeid=$response->imei;
         }
@@ -94,10 +95,19 @@ public function store(FormatotresRequeste $request){
 }
 
 function enviar_formato3($formato){
-    $curl = curl_init();
+    return     json_encode([
+        "fechaMensaje"=>"20221027101251",
+        "codigoMensaje"=>"103",
+        "idProceso"=>"545488841484",
+        "imei"=>"498815265402728",
+        "accionImei"=> "B",
+        "accionServicio"=> "SSP",
+   /*      "codigoRechazo"=>"VALLN000050" */
+    ]);
+/*     $curl = curl_init();
 
     curl_setopt_array($curl, array(
-    CURLOPT_URL => 'http://10.1.129.101:9000/api/v1/imei/block/unblock',
+    CURLOPT_URL => 'http://127.0.0.1:8000/api/imei/block/unblock',
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_ENCODING => '',
     CURLOPT_MAXREDIRS => 10,
@@ -114,7 +124,7 @@ function enviar_formato3($formato){
         $response = curl_exec($curl);
 
         curl_close($curl);
-        return json_decode($response);
+        return json_decode($response); */
 }
 
 
