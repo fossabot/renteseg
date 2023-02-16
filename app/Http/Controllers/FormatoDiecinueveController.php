@@ -70,7 +70,18 @@ class FormatoDiecinueveController extends Controller
 
         return  $test;
 
+/*
+    $data_res_form_tres=array(
 
+        "fechaMensaje"=>$formato->fec_hor,
+        "codigoMensaje"=>"$formato->codigo_mensaje",
+        "idProceso"=>"$formato->num_secuencial_renteseg",
+        "“numServicio”"=>$formato->num_servicio,
+        "imei"=>$formato->imei,
+        "fechaHoraBloqDesbloq"=>$formato->fec_hor_blo_des,
+        "motivoBloqDesbloq"=>$formato->motsupension_reactservicio,
+
+    ); */
 
 
 /*         $curl = curl_init();
@@ -84,7 +95,7 @@ class FormatoDiecinueveController extends Controller
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
         CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS =>json_encode($formato),
+        CURLOPT_POSTFIELDS =>json_encode($data_res_form_tres),
             CURLOPT_HTTPHEADER => array(
                         'Content-Type: application/json'
                     ),

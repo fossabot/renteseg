@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\FormatotresRequeste;
 use App\Models\formatocuatro;
 use App\Models\formatotres;
+use Carbon\Carbon;
 use GuzzleHttp\Client;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
@@ -106,6 +107,26 @@ function enviar_formato3($formato){
 
     return  $test;
 
+/*     $data_res_form_tres=array(
+
+        "fechaMensaje"=>$formato->fec_hor_men,
+        "codigoMensaje"=>"$formato->codigo_mensaje",
+        "idProceso"=>"$formato->num_secuencial_renteseg",
+        "numServicio"=>$formato->num_servicio,
+        "imsi"=>$formato->imsi,
+        "imei"=>$formato->imei,
+        "medioReporte"=>$formato->medio_reporte,
+        "numServicioReporte"=>$formato->num_servicio_reporta,
+        "fuenteReporte"=>$formato->fuente_reporte,
+        "motivoReporte"=>$formato->motivo_reporte,
+        "codigoReporte"=>$formato->codigo_reporte ,
+        "fechaReporte"=>$formato->fec_hor_rep,
+        "nombreUsuario"=>$formato->nombres_usuario,
+        "apellidoPaternoUsuario"=>$formato->apepaterno_usuario,
+        "apellidoMaternoUsuario"=>$formato->apematerno_usuario,
+        "tipoDocumento"=>$formato->tipo_doc_legal,
+        "numeroDocumento "=>$formato->numdocumento,
+    ); */
 /*     $curl = curl_init();
 
     curl_setopt_array($curl, array(
@@ -117,7 +138,7 @@ function enviar_formato3($formato){
     CURLOPT_FOLLOWLOCATION => true,
     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
     CURLOPT_CUSTOMREQUEST => 'POST',
-    CURLOPT_POSTFIELDS =>json_encode($formato),
+    CURLOPT_POSTFIELDS =>json_encode($data_res_form_tres),
         CURLOPT_HTTPHEADER => array(
                     'Content-Type: application/json'
                 ),
