@@ -29,7 +29,7 @@ class FormatotresRequeste extends FormRequest
     {
         //reglas para la valdidacion de datos
         return [
-            'fec_hor_men'=>'required|digits:14|date_format:Ymdhis|string',
+            'fec_hor_men'=>'required|digits:14|string',
             'codigo_mensaje'=>'required',
             'num_secuencial_renteseg'=>'required',
             'num_servicio' => 'required|digits:9|numeric',
@@ -40,7 +40,7 @@ class FormatotresRequeste extends FormRequest
             'fuente_reporte' => 'required|digits:1|numeric|min:1|max:4',
             'motivo_reporte' => 'required|string|max:1',
             'codigo_reporte' => 'required_if:motivo_reporte,"S","P","F"|nullable|alpha_num|size:20',
-            'fec_hor_rep' => 'required|digits:14|date_format:Ymdhis|string',
+            'fec_hor_rep' => 'required|digits:14|string',
             'nombres_usuario' => 'required|string|max:60',
             'apepaterno_usuario' => 'required|string|max:40',
             'apematerno_usuario' => 'required|string|max:40',
@@ -53,6 +53,10 @@ class FormatotresRequeste extends FormRequest
         // esta funcion es un apartir de laravel 8  anula la funcion por defecto y la sobre escribe para respode el json que queremos con los errores
         protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
             {
+  /*               return json_encode([
+                    "codigo" => 0,
+                    "mensaje" => $validator->errors(),
+                ]); */
                 $response = new Response(['error' => $validator->errors()], 422);
                 throw new ValidationException($validator, $response);
             }

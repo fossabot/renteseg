@@ -25,14 +25,14 @@ class FormatoDiecinueveFormRequest extends FormRequest
     public function rules()
     {
         return [
-            'fec_hor'=>'required|digits:14|date_format:Ymdhis|string',
+            'fec_hor'=>'required|digits:14|string',
             'codigo_mensaje'=>'required',
             'num_secuencial_renteseg'=>'required',
             'num_servicio'=>'nullable|digits:9|numeric',
             'imei'=>'required|digits:15|numeric',
-            'fec_hor_blo_des'=>'required|digits:14|date_format:Ymdhis|string',
+            'fec_hor_blo_des'=>'required|digits:14|string',
             'motivo_blo_des_equi'=>'nullable|string|min:3|max:3',
-            'fec_hor_suspension'=>'nullable|digits:14|date_format:Ymdhis|string',
+            'fec_hor_suspension'=>'nullable|digits:14|string',
             'motsupension_reactservicio'=>'nullable|string|min:3|max:3',
         ];
     }
