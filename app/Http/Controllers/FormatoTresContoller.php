@@ -50,6 +50,8 @@ public function store(FormatotresRequeste $request){
 
 
     /* usamos el metro create para hacer el insert en la tabla  */
+    $request->merge(['subsana' => "N"]);
+  /*   dd($request->all()); */
     $formatotres=formatotres::create($request->all());
    /*  return $formato?1:0; */
 
@@ -107,7 +109,7 @@ function enviar_formato3($formato){
 
     return  $test;
 
-/*     $data_res_form_tres=array(
+    /*  $data_res_form_tres=array(
 
         "fechaMensaje"=>$formato->fec_hor_men,
         "codigoMensaje"=>"$formato->codigo_mensaje",
@@ -127,7 +129,7 @@ function enviar_formato3($formato){
         "tipoDocumento"=>$formato->tipo_doc_legal,
         "numeroDocumento "=>$formato->numdocumento,
     ); */
-/*     $curl = curl_init();
+    /*     $curl = curl_init();
 
     curl_setopt_array($curl, array(
     CURLOPT_URL => 'http://127.0.0.1:8000/api/imei/block/unblock',
@@ -150,6 +152,23 @@ function enviar_formato3($formato){
         return json_decode($response); */
 }
 
+
+function error_validate(Request $request){
+    //agregamos un valor al request
+    $request->merge(['subsana' => "S"]);
+    /*   dd($request->all()); */
+    /* usamos el metro create para hacer el insert en la tabla  */
+       $formatotres=formatotres::create($request->all());
+
+       return $formatotres?json_encode([
+        "codigo" => 1,
+        "mensaje" => "success_error",
+        ]):
+        json_encode([
+            "codigo" => 0,
+            "mensaje" => "error_error",
+        ]);
+}
 
 
 

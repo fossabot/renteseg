@@ -76,6 +76,7 @@ Route::post('/daily/validation', function(){
 Route::prefix('/formato3')->group(function(){
     Route::post('/data',[FormatoTresContoller::class,'data']);
     Route::post('/create',[FormatoTresContoller::class,'store']);
+    Route::post('/create/errorvalidate',[FormatoTresContoller::class,'error_validate']);
 });
 Route::prefix('/formato19')->group(function(){
     Route::post('/data',[FormatoDiecinueveController::class,'data']);

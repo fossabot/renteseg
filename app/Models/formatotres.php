@@ -35,6 +35,7 @@ class formatotres extends Model
             'apematerno_usuario',
             'tipo_doc_legal',
             'numdocumento',
+            'subsana'
     ];
  /*    protected $connection='mysql2'; */
 
