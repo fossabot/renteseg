@@ -6,6 +6,7 @@ use App\Http\Requests\FormatoDiecinueveFormRequest;
 use App\Models\formatodicinueve;
 use App\Models\formatotres;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use stdClass;
 
 class FormatoDiecinueveController extends Controller
@@ -34,11 +35,27 @@ class FormatoDiecinueveController extends Controller
 
     }
 
-    public function store(FormatoDiecinueveFormRequest $request){
+    public static function store(Request $request){
+        $validator = Validator::make($request->all(),[
+            'fec_hor'=>'required|digits:14|string',
+            'codigo_mensaje'=>'required',
+            'num_secuencial_renteseg'=>'required',
+            'num_servicio'=>'nullable|digits:9|numeric',
+            'imei'=>'required|digits:15|numeric',
+            'fec_hor_blo_des'=>'required|digits:14|string',
+            'motivo_blo_des_equi'=>'nullable|string|min:3|max:3',
+            'fec_hor_suspension'=>'nullable|digits:14|string',
+            'motsupension_reactservicio'=>'nullable|string|min:3|max:3',
+        ]);
 
+        if ($validator->fails())
+        {
+            $errors = json_decode($validator->errors());
+            return json_encode(["error" => $errors,]);
+        }
         $formdiecnu=formatodicinueve::create($request->all());
        if($formdiecnu){
-            $response=$this->enviar_formato19($formdiecnu);
+            $response=formatodicinueve::enviar_formato19($formdiecnu);
             $cod="Correcto";
             if(property_exists($response,'codigoRechazo')){
 
@@ -59,51 +76,5 @@ class FormatoDiecinueveController extends Controller
 
     }
 
-    function enviar_formato19($formato){
 
-        $test=new stdClass(); //creamos el objeto para enviar la data
-        $test->fechaMensaje="20221027101251";
-        $test->codigoMensaje="102";
-        $test->idProceso="8784884848";
-        $test->codigoRechazo="RENRC000006";
-
-
-        return  $test;
-
-/*
-    $data_res_form_tres=array(
-
-        "fechaMensaje"=>$formato->fec_hor,
-        "codigoMensaje"=>"$formato->codigo_mensaje",
-        "idProceso"=>"$formato->num_secuencial_renteseg",
-        "“numServicio”"=>$formato->num_servicio,
-        "imei"=>$formato->imei,
-        "fechaHoraBloqDesbloq"=>$formato->fec_hor_blo_des,
-        "motivoBloqDesbloq"=>$formato->motsupension_reactservicio,
-
-    ); */
-
-
-/*         $curl = curl_init();
-
-        curl_setopt_array($curl, array(
-        CURLOPT_URL => 'http://10.1.129.101:9000/api/v1/imei/effectivedate',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 0,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS =>json_encode($data_res_form_tres),
-            CURLOPT_HTTPHEADER => array(
-                        'Content-Type: application/json'
-                    ),
-                    ));
-
-            $response = curl_exec($curl);
-
-            curl_close($curl);
-            return json_decode($response); */
-    }
 }

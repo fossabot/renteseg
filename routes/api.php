@@ -8,7 +8,7 @@ use App\Http\Controllers\Formato17;
 use App\Http\Controllers\RentesegApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\test_api;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -97,3 +97,4 @@ Route::post('/rentesegGetEffectiveDate', [RentesegApiController::class, 'rentese
 Route::post('/rentesegGetUnblock', [RentesegApiController::class, 'rentesegUnblock']);
 Route::post('/rentesegGetLine', [RentesegApiController::class, 'rentesegLine']);
 
+Route::post('test_controller',[test_api::class,'test']);

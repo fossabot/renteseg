@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/',[test_api::class,'test']);
+Route::post('/',[test_api::class,'test']);
 
 Route::get('/login', function () {
 
@@ -26,6 +26,14 @@ Route::get('/login', function () {
 
     ]);
 })->name('login');
+
+Route::post('/login2', function () {
+
+    return json_encode([
+        "respuesta" => "No autorizado",
+
+    ]);
+})->name('login2');
 
 Route::get('/v2/imei/authorization/report/user', function()
 {

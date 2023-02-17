@@ -10,6 +10,7 @@ use GuzzleHttp\Client;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Validator;
 use PharIo\Manifest\RequiresElement;
 use stdClass;
 
@@ -46,9 +47,33 @@ public function data(){
     return $data_res;
 
 }
-public function store(FormatotresRequeste $request){
+public static function store(Request $request){
 
+        $validator = Validator::make($request->all(),[
+            'fec_hor_men'=>'required|digits:14|string',
+            'codigo_mensaje'=>'required|digits:3',
+            'num_secuencial_renteseg'=>'required',
+            'num_servicio' => 'required|digits:9|numeric',
+            'imsi' => 'required|digits:15|numeric',
+            'imei' => 'required|digits:15|numeric',
+            'medio_reporte' => 'required|digits:1|numeric|min:1|max:4',
+            'num_servicio_reporta' => 'required_if:medio_reporte,1|nullable|digits:9|numeric',
+            'fuente_reporte' => 'required|digits:1|numeric|min:1|max:4',
+            'motivo_reporte' => 'required|string|max:1',
+            'codigo_reporte' => 'required_if:motivo_reporte,"S","P","F"|nullable|alpha_num|size:20',
+            'fec_hor_rep' => 'required|digits:14|string',
+            'nombres_usuario' => 'required|string|max:60',
+            'apepaterno_usuario' => 'required|string|max:40',
+            'apematerno_usuario' => 'required|string|max:40',
+            'tipo_doc_legal' => 'required|digits:1|numeric|min:1|max:5',
+            'numdocumento' => 'required|string|max:20',
+        ]);
 
+        if ($validator->fails())
+        {
+            $errors = json_decode($validator->errors());
+            return json_encode(["error" => $errors,]);
+        }
     /* usamos el metro create para hacer el insert en la tabla  */
     $request->merge(['subsana' => "N"]);
   /*   dd($request->all()); */
@@ -56,7 +81,7 @@ public function store(FormatotresRequeste $request){
    /*  return $formato?1:0; */
 
     if($formatotres){
-        $response=$this->enviar_formato3($formatotres);
+        $response=formatotres::enviar_formato3($formatotres);
         $accimei='';
         $accservi='';
         $imeid='';
@@ -97,60 +122,6 @@ public function store(FormatotresRequeste $request){
 
 }
 
-function enviar_formato3($formato){
-
-    $test=new stdClass(); //creamos el objeto para enviar la data
-    $test->fechaMensaje="20221027101251";
-    $test->codigoMensaje="103";
-    $test->idProceso="545488841484";
-    $test->imei="498815265402728";
-    $test->accionImei="B";
-    $test->accionServicio="SSP";
-
-    return  $test;
-
-    /*  $data_res_form_tres=array(
-
-        "fechaMensaje"=>$formato->fec_hor_men,
-        "codigoMensaje"=>"$formato->codigo_mensaje",
-        "idProceso"=>"$formato->num_secuencial_renteseg",
-        "numServicio"=>$formato->num_servicio,
-        "imsi"=>$formato->imsi,
-        "imei"=>$formato->imei,
-        "medioReporte"=>$formato->medio_reporte,
-        "numServicioReporte"=>$formato->num_servicio_reporta,
-        "fuenteReporte"=>$formato->fuente_reporte,
-        "motivoReporte"=>$formato->motivo_reporte,
-        "codigoReporte"=>$formato->codigo_reporte ,
-        "fechaReporte"=>$formato->fec_hor_rep,
-        "nombreUsuario"=>$formato->nombres_usuario,
-        "apellidoPaternoUsuario"=>$formato->apepaterno_usuario,
-        "apellidoMaternoUsuario"=>$formato->apematerno_usuario,
-        "tipoDocumento"=>$formato->tipo_doc_legal,
-        "numeroDocumento "=>$formato->numdocumento,
-    ); */
-    /*     $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-    CURLOPT_URL => 'http://127.0.0.1:8000/api/imei/block/unblock',
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_ENCODING => '',
-    CURLOPT_MAXREDIRS => 10,
-    CURLOPT_TIMEOUT => 0,
-    CURLOPT_FOLLOWLOCATION => true,
-    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-    CURLOPT_CUSTOMREQUEST => 'POST',
-    CURLOPT_POSTFIELDS =>json_encode($data_res_form_tres),
-        CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/json'
-                ),
-                ));
-
-        $response = curl_exec($curl);
-
-        curl_close($curl);
-        return json_decode($response); */
-}
 
 
 function error_validate(Request $request){
