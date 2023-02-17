@@ -53,6 +53,7 @@ class FormatoDiecinueveController extends Controller
             $errors = json_decode($validator->errors());
             return json_encode(["error" => $errors,]);
         }
+        
         $formdiecnu=formatodicinueve::create($request->all());
        if($formdiecnu){
             $response=formatodicinueve::enviar_formato19($formdiecnu);
