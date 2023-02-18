@@ -1,10 +1,9 @@
 <?php
 
-
 use App\Http\Controllers\FormatoDiecinueveController;
 use App\Http\Controllers\FormatoTresContoller;
 use App\Http\Controllers\TestBloqueoController;
-use App\Http\Controllers\Formato17;
+use App\Http\Controllers\FormatoDiecisieteController;
 use App\Http\Controllers\RentesegApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +19,7 @@ use App\Http\Controllers\test_api;
 |
 */
 
+// APIS A SER CONSULTADAS POR RENTESEG //
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 })->middleware('cliente');
@@ -64,14 +64,10 @@ Route::post('/imei/authorization/report', function()
     ]);
 })->middleware('cliente');
 
-Route::post('/daily/validation', function(){
-    return json_encode([
-        "fechaMensaje" => "20221027101251",
-        "codigoMensaje" => "102",
-        "idProceso" => "8784884848",
-        "respuesta" => "01"
-    ]);
-})->middleware('cliente');
+#Formato 17
+Route::post('/daily/validation', [FormatoDiecisieteController::class, 'create']);
+
+// FIN APIS A SER CONSULTADAS POR RENTESEG //
 
 Route::prefix('/formato3')->group(function(){
     Route::post('/data',[FormatoTresContoller::class,'data']);
@@ -83,11 +79,6 @@ Route::prefix('/formato19')->group(function(){
     Route::post('/create',[FormatoDiecinueveController::class,'store']);
 });
 
-
-Route::post('/v1/imei/block/unblock',[TestBloqueoController::class,'block_unblock']);
-Route::post('/v1/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
-
-Route::post('/formato_17', [Formato17::class, 'formato17']);
 Route::post('/imei/block/unblock',[TestBloqueoController::class,'block_unblock']);
 Route::post('/imei/effectivedate',[TestBloqueoController::class,'effectivedate']);
 
