@@ -9,7 +9,7 @@ class RentesegApi extends Model
 {
     use HasFactory;
 
-    public static function getToken($request)
+    public static function getToken()
     {
         $curl = curl_init();
         curl_setopt_array($curl, array(
