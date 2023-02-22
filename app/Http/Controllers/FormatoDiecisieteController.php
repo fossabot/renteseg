@@ -84,8 +84,8 @@ class FormatoDiecisieteController extends Controller
                 ];
 
                 $requestBlock = new Request($requestM);
-                $obj = FormatoDiecinueveController::store($requestBlock);
-                $objDecode = json_decode($obj);
+                $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei']));
+                $objDecode19 = json_decode(FormatoDiecinueveController::store($requestBlock));
 
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
@@ -94,7 +94,8 @@ class FormatoDiecisieteController extends Controller
                 if (intval($request['accion']) == 12)
                     $rowBuscarPorMovil->id_motivo = 3;
 
-                if ($objDecode->codigo == 1) # Guardar en SIG
+
+                if ($objAthonet->code == 1 and $objDecode19->codigo == 1) # Guardar en SIG
                 {
                     $rowBuscarPorMovil->telefono_reporta = NULL;
                     $rowBuscarPorMovil->codigo_reporte = NULL;
