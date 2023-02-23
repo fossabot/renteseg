@@ -183,6 +183,7 @@ class FormatoDiecisieteController extends Controller
         {
             DB::rollBack();
             return response([
+                "fechaMensaje" => date('Ymdhis'),
                 "error" => $th->getMessage()
             ], 400);
         }
