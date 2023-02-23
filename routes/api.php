@@ -1,6 +1,6 @@
 <?php
 
-
+use App\Http\Controllers\EntelApiController;
 use App\Http\Controllers\FormatoDiecinueveController;
 use App\Http\Controllers\FormatoTresContoller;
 use App\Http\Controllers\TestBloqueoController;
@@ -9,6 +9,8 @@ use App\Http\Controllers\RentesegApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\test_api;
+use App\Models\RentesegApi;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -98,3 +100,19 @@ Route::post('/rentesegGetUnblock', [RentesegApiController::class, 'rentesegUnblo
 Route::post('/rentesegGetLine', [RentesegApiController::class, 'rentesegLine']);
 
 Route::post('test_controller',[test_api::class,'test']);
+
+/* bloqueo  renteseg */
+
+route::post('/renteseg/block/unblock',[RentesegApiController::class,'block_unblock']);
+
+/* bloqueo  renteseg */
+///////////////Api ENTERL////////////
+
+Route::get('/entel/creartoken',EntelApiController::class,'CrearToken');
+Route::get('/entel/refreshtoken',EntelApiController::class,'RefreshToken');
+///////////////Api ENTERL////////////
+
+
+
+
+

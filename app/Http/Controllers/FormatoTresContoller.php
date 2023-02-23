@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\FormatotresRequeste;
 use App\Models\formatocuatro;
 use App\Models\formatotres;
+use App\Models\RentesegApi;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
 use Illuminate\Http\Client\Response;
@@ -50,9 +51,9 @@ public function data(){
 public static function store(Request $request){
 
         $validator = Validator::make($request->all(),[
-            'fec_hor_men'=>'required|digits:14|string',
+            /* 'fec_hor_men'=>'required|digits:14|string', */
             'codigo_mensaje'=>'required|digits:3',
-            'num_secuencial_renteseg'=>'required',
+          /*   'num_secuencial_renteseg'=>'required', */
             'num_servicio' => 'required|digits:9|numeric',
             'imsi' => 'required|digits:15|numeric',
             'imei' => 'required|digits:15|numeric',
@@ -74,38 +75,45 @@ public static function store(Request $request){
             $errors = json_decode($validator->errors());
             return json_encode(["error" => $errors,]);
         }
+
+/*         $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
+        $sequenciaR=json_decode($rpt->response); */
+        /* dd($sequenciaR); */
+    $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
+    $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
+    $request->merge(['fec_hor_men' => $sequenciaR->fechaMensaje]);
+    $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
+    $request->merge(['subsana' => "N"]); // agregamos al post las varibles faltantes para hacer el guardado
     /* usamos el metro create para hacer el insert en la tabla  */
-    $request->merge(['subsana' => "N"]);
-  /*   dd($request->all()); */
     $formatotres=formatotres::create($request->all());
-   /*  return $formato?1:0; */
+
 
     if($formatotres){
-        $response=formatotres::enviar_formato3($formatotres);
+        $response=RentesegApi::getUnblock($token,$formatotres);//hacemos el envio a renteseg
         $accimei='';
         $accservi='';
         $imeid='';
         $cod_err='';
         $cod="correcto";
       /*   dd($response); */
-        if(property_exists($response,'imei')){
-           $imeid=$response->imei;
+        if(property_exists($response['response'],'imei')){
+           $imeid=$response['response']->imei;
         }
-        if(property_exists($response,'accionImei')){
-            $accimei=$response->accionImei;
+        if(property_exists($response['response'],'accionImei')){
+            $accimei=$response['response']->accionImei;
          }
-         if(property_exists($response,'accionServicio')){
-            $accservi=$response->accionServicio;
+         if(property_exists($response['response'],'accionServicio')){
+            $accservi=$response['response']->accionServicio;
          }
-         if(property_exists($response,'codigoRechazo')){
-            $cod_err=$response->codigoRechazo;
-            $cod=$response->codigoRechazo;
+         if(property_exists($response['response'],'codigoRechazo')){
+            $cod_err=$response['response']->codigoRechazo;
+            $cod=$response['response']->codigoRechazo;
          }
 
         $formatocuatro=formatocuatro::create([
-            'fec_hor_men'=>$response->fechaMensaje,
-            'codigo_mensaje'=>$response->codigoMensaje,
-            'num_secuencial_renteseg'=>$response->idProceso,
+            'fec_hor_men'=>$$response['response']->fechaMensaje,
+            'codigo_mensaje'=>$$response['response']->codigoMensaje,
+            'num_secuencial_renteseg'=>$$response['response']->idProceso,
             'imei'=>$imeid,
             'acc_rea_imei'=>$accimei,
             'acc_rea_ser'=>$accservi,
