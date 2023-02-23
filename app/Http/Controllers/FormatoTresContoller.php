@@ -89,7 +89,7 @@ public static function store(Request $request){
 
 
     if($formatotres){
-        $response=RentesegApi::getUnblock($token,$formatotres);//hacemos el envio a renteseg
+        $response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
         $accimei='';
         $accservi='';
         $imeid='';
