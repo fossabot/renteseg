@@ -98,8 +98,28 @@ class RentesegApi extends Model
         return ['response' => $response, 'httpcode' => $httpcode];
     }
 
-    public static function getUnblock($token, $pameters=[])
+    public static function getUnblock($token, $formato)
     {
+        $data_res_form_tres=array(
+
+            "fechaMensaje"=>$formato->fec_hor_men,
+            "codigoMensaje"=>"$formato->codigo_mensaje",
+            "idProceso"=>"$formato->num_secuencial_renteseg",
+            "numServicio"=>$formato->num_servicio,
+            "imsi"=>$formato->imsi,
+            "imei"=>$formato->imei,
+            "medioReporte"=>$formato->medio_reporte,
+            "numServicioReporte"=>$formato->num_servicio_reporta,
+            "fuenteReporte"=>$formato->fuente_reporte,
+            "motivoReporte"=>$formato->motivo_reporte,
+            "codigoReporte"=>$formato->codigo_reporte ,
+            "fechaReporte"=>$formato->fec_hor_rep,
+            "nombreUsuario"=>$formato->nombres_usuario,
+            "apellidoPaternoUsuario"=>$formato->apepaterno_usuario,
+            "apellidoMaternoUsuario"=>$formato->apematerno_usuario,
+            "tipoDocumento"=>$formato->tipo_doc_legal,
+            "numeroDocumento "=>$formato->numdocumento,
+        );
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
@@ -111,7 +131,7 @@ class RentesegApi extends Model
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
         CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => json_encode($pameters),
+        CURLOPT_POSTFIELDS => json_encode($formato),
         CURLOPT_HTTPHEADER => array(
             'Authorization: Bearer '.$token,
             'Content-Type: application/json'
