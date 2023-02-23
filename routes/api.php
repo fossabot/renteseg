@@ -106,11 +106,7 @@ Route::post('test_controller',[test_api::class,'test']);
 route::post('/renteseg/block/unblock',[RentesegApiController::class,'block_unblock']);
 
 /* bloqueo  renteseg */
-///////////////Api ENTERL////////////
 
-Route::get('/entel/creartoken',EntelApiController::class,'CrearToken');
-Route::get('/entel/refreshtoken',EntelApiController::class,'RefreshToken');
-///////////////Api ENTERL////////////
 
 
 
