@@ -103,8 +103,8 @@ class RentesegApi extends Model
         $data_res_form_tres=array(
 
             "fechaMensaje"=>$formato->fec_hor_men,
-            "codigoMensaje"=>"$formato->codigo_mensaje",
-            "idProceso"=>"$formato->num_secuencial_renteseg",
+            "codigoMensaje"=>$formato->codigo_mensaje,
+            "idProceso"=>$formato->num_secuencial_renteseg,
             "numServicio"=>$formato->num_servicio,
             "imsi"=>$formato->imsi,
             "imei"=>$formato->imei,
@@ -131,7 +131,7 @@ class RentesegApi extends Model
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
         CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => json_encode($formato),
+        CURLOPT_POSTFIELDS => json_encode($data_res_form_tres),
         CURLOPT_HTTPHEADER => array(
             'Authorization: Bearer '.$token,
             'Content-Type: application/json'
