@@ -198,6 +198,6 @@ class RentesegApi extends Model
 
         $response = curl_exec($curl);
         curl_close($curl);
-        return $response;
+        return ($response) ? $response : 0;
     }
 }

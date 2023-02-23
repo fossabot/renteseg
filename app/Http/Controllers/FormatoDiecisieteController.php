@@ -7,6 +7,7 @@ use App\Models\RentesegApi;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class FormatoDiecisieteController extends Controller
@@ -14,6 +15,8 @@ class FormatoDiecisieteController extends Controller
     public function create(Request $request)
     {
         try {
+            DB::beginTransaction();
+
             $validator = Validator::make($request->all(), [
                 'fechaMensaje' => 'required',
                 'codigoMensaje' => 'required',
@@ -84,8 +87,8 @@ class FormatoDiecisieteController extends Controller
                 ];
 
                 $requestBlock = new Request($requestM);
-                $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei']));
                 $objDecode19 = json_decode(FormatoDiecinueveController::store($requestBlock));
+                $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei']));
 
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
@@ -94,8 +97,17 @@ class FormatoDiecisieteController extends Controller
                 if (intval($request['accion']) == 12)
                     $rowBuscarPorMovil->id_motivo = 3;
 
+                if (intval($objDecode19->codigo) == 0){
+                    throw new Exception('Se producto un error al enviar el Formato 19.');
+                }
 
-                if ($objAthonet->code == 1 and $objDecode19->codigo == 1) # Guardar en SIG
+                if (intval($objAthonet->code) == 0)
+                    throw new Exception('Se producto un error al bloquear en ATHONET');
+
+                if (!$rowBuscarPorMovil)
+                    throw new Exception('Se producto un error al buscar el número.');
+
+                if ($rowBuscarPorMovil and $objDecode19->codigo == 1 and $objAthonet->code == 1) # Guardar en SIG
                 {
                     $rowBuscarPorMovil->telefono_reporta = NULL;
                     $rowBuscarPorMovil->codigo_reporte = NULL;
@@ -111,8 +123,9 @@ class FormatoDiecisieteController extends Controller
                     $rowBuscarPorMovil->motivo_bloque_renteseg = isset($buscarCodRenteseg->id) ? $buscarCodRenteseg->id : NULL;
 
                     $save = FormatoDiecisiete::guardarBloqueoAbonado((Array)$rowBuscarPorMovil);
-                    if (!$save)
-                        throw new Exception('Se producjo un error al guardar bloqueo en SIG.');
+                    if (!$save){
+                        throw new Exception('Se producto un error al guardar bloqueo en SIG.');
+                    }
                 }
             }
 
@@ -143,6 +156,9 @@ class FormatoDiecisieteController extends Controller
                 }
 
                 $responseSms = RentesegApi::sendSmsApi($request['numServicio'], $textDecode);
+                if ($responseSms == 0){
+                    throw new Exception('Se producto un error al enviar SMS al abonado.');
+                }
 
                 if ($idFormato17)
                 {
@@ -151,17 +167,21 @@ class FormatoDiecisieteController extends Controller
                     $updateForm->text_sms = $texto_sms_update;
                     $updateForm->fecha_envio_sms = date('Y-m-d h:i:s');
                     $updateForm->update();
+                }else{
+                    throw new Exception('Se producto un error al enviar SMS al abonado.');
                 }
-                return response(['message' => 'SMS', "sendSms" => $responseSms, "id" => $idFormato17->id]);
             }
 
+            DB::commit();
             return response([
                 "fechaMensaje" => date('Ymdhis'),
                 "codigoMensaje" => $request['codigoMensaje'],
-                "idProceso" => $request['idProceso'],
+                "idProceso" => $request['idProceso']
             ]);
 
-        } catch (\Throwable $th) {
+        } catch (Exception $th)
+        {
+            DB::rollBack();
             return response([
                 "error" => $th->getMessage()
             ], 400);
