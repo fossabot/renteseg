@@ -146,7 +146,7 @@ class RentesegApi extends Model
 
         curl_close($curl);
 
-        return ['response' => $response, 'httpcode' => $httpcode];
+        return ['response' =>json_decode($response), 'httpcode' => $httpcode];
     }
 
     public static function getLine($token, $pameters=[])

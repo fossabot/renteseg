@@ -67,7 +67,7 @@ public static function store(Request $request){
             'apepaterno_usuario' => 'required|string|max:40',
             'apematerno_usuario' => 'required|string|max:40',
             'tipo_doc_legal' => 'required|digits:1|numeric|min:1|max:5',
-            'numdocumento' => 'required|string|max:20',
+            'numdocumento' => 'required|numeric|digits_between:1,20',
         ]);
 
         if ($validator->fails())
