@@ -111,9 +111,9 @@ public static function store(Request $request){
          }
 
         $formatocuatro=formatocuatro::create([
-            'fec_hor_men'=>$$response['response']->fechaMensaje,
-            'codigo_mensaje'=>$$response['response']->codigoMensaje,
-            'num_secuencial_renteseg'=>$$response['response']->idProceso,
+            'fec_hor_men'=>$response['response']->fechaMensaje,
+            'codigo_mensaje'=>$response['response']->codigoMensaje,
+            'num_secuencial_renteseg'=>$response['response']->idProceso,
             'imei'=>$imeid,
             'acc_rea_imei'=>$accimei,
             'acc_rea_ser'=>$accservi,

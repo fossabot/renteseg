@@ -137,7 +137,7 @@ class RentesegApiController extends Controller
     public function block_unblock(Request $request){
         $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
 
-        $response=RentesegApi::getUnblock($token,$request);
+        $response=RentesegApi::getUnblock($token,$request->all());
 
         return $response;
     }
