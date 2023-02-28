@@ -30,7 +30,7 @@ class FormatotresRequeste extends FormRequest
         //reglas para la valdidacion de datos
         return [
             'fec_hor_men'=>'required|digits:14|string',
-            'codigo_mensaje'=>'required',
+            'codigo_mensaje'=>'required|digits:3',
             'num_secuencial_renteseg'=>'required',
             'num_servicio' => 'required|digits:9|numeric',
             'imsi' => 'required|digits:15|numeric',

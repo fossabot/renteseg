@@ -19,6 +19,7 @@ class TestBloqueoController extends Controller
        /*      "codigoRechazo"=>"VALLN000050" */
         ], 422);
 
+        $rest= response()->route('/api/v1/formato3/test');
 
 
     }
