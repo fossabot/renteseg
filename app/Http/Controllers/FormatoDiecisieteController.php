@@ -1,0 +1,287 @@
+<?php
+namespace App\Http\Controllers;
+
+use App\Models\FormatoDiecisiete;
+use App\Models\RentesegApi;
+use DateInterval;
+use DateTime;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+class FormatoDiecisieteController extends Controller
+{
+    public function create(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $validator = Validator::make($request->all(), [
+                'fechaMensaje' => 'required',
+                'codigoMensaje' => 'required',
+                'idProceso' => 'required|digits:20',
+                "numServicio" => 'required|digits:9|integer',
+                'imei' => 'required|digits:15|integer',
+                'imsi' => 'required|digits:15|integer',
+                'accion' => 'required'
+            ],[
+                "fechaMensaje.required" => "RENRC000036",
+                "codigoMensaje.required" => "RENRC000040",
+                "idProceso.required" => "RENRC000044",
+                "idProceso.digits" => "RENRC000045",
+                "numServicio.required" => "RENRC000024",
+                "numServicio.digits" => "RENRC000025",
+                "numServicio.integer" => "RENRC000027",
+                "imei.required" => "RENRC000006",
+                "imei.digits" => "RENRC000007",
+                "imei.integer" => "RENRC000009",
+                "imsi.required" => "RENRC000031",
+                "imsi.digits" => "RENRC000032",
+                "imsi.integer" => "RENRC000034",
+                // "imei.imeiLuhn" => [
+                //     "imeiLuhn", function ($attibute, $value, $fail)
+                //     {
+                //         if ($this->convertImeiLuhn($value) == $value)
+                //             $fail('RENRC000010');
+                //     }
+                // ]
+            ]);
+
+            if ($validator->fails())
+            {
+                $errors = json_decode($validator->errors());
+                $onlyKeys = Arr::flatten($errors); // Retorna todos los values de un array
+
+                // Guardar en DB JSON de error
+                return response([
+                    "fechaMensaje" => date('Ymdhis'),
+                    "codigoMensaje" => $request['codigoMensaje'],
+                    "idProceso" => $request['idProceso'],
+                    "codigoRechazo" => $onlyKeys[0]
+                ]);
+            }
+
+            $idFormato17 = FormatoDiecisiete::create([
+                "fec_hor_men" => date('Ymdhis'),
+                "codigo_mensaje" => $request['codigoMensaje'],
+                "num_secuencial_renteseg" => $request['idProceso'],
+                "num_servicio" => $request['numServicio'],
+                "imei" => $request['imei'],
+                "imsi" => $request['imsi'],
+                "accion_realizar" => intval($request['accion'])
+            ]);
+
+            # Bloqueo
+            if (in_array(intval($request['accion']), [1, 2, 3, 4, 5, 6, 7, 12]))
+            {
+                $listMotivoBlock = ["","BSP","BII","BIS","BIN","BCD","BLB","BEX", "", "", "", "", "DMJ"];
+                $requestM = [
+                    "fec_hor" => $request['fechaMensaje'],
+                    "codigo_mensaje" => "102",
+                    "num_secuencial_renteseg" => $request['idProceso'],
+                    "num_servicio" => $request['numServicio'],
+                    "fec_hor_blo_des" => date('Ymdhis'),
+                    "imei" => $request['imei'],
+                    "motsupension_reactservicio" => $listMotivoBlock[intval($request['accion'])]
+                ];
+
+                $requestBlock = new Request($requestM);
+                $objDecode19 = json_decode(FormatoDiecinueveController::store($requestBlock));
+                $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei']));
+
+                $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
+                $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
+
+                # Desbloqueo
+                if (intval($request['accion']) == 12)
+                    $rowBuscarPorMovil->id_motivo = 3;
+
+                if (intval($objDecode19->codigo) == 0){
+                    throw new Exception('Se producto un error al enviar el Formato 19.');
+                }
+
+                if (intval($objAthonet->code) == 0)
+                    throw new Exception('Se producto un error al bloquear en ATHONET');
+
+                if (!$rowBuscarPorMovil)
+                    throw new Exception('Se producto un error al buscar el número.');
+
+                if ($rowBuscarPorMovil and $objDecode19->codigo == 1 and $objAthonet->code == 1) # Guardar en SIG
+                {
+                    $rowBuscarPorMovil->telefono_reporta = NULL;
+                    $rowBuscarPorMovil->codigo_reporte = NULL;
+                    $rowBuscarPorMovil->fecha_bloqueo_desbloqueo = date('Y-m-d H:i:s');
+                    $rowBuscarPorMovil->fec_reg = date('Y-m-d H:i:s');
+                    $rowBuscarPorMovil->usu_reg = 'jvega';
+                    $rowBuscarPorMovil->activo = 'S';
+                    $rowBuscarPorMovil->numero_abonado = $request['numServicio'];
+                    $rowBuscarPorMovil->imei = $request['imei'];
+                    $rowBuscarPorMovil->imsi = $request['imsi'];
+                    $rowBuscarPorMovil->num_documento_legal = NULL;
+                    $rowBuscarPorMovil->obs = isset($buscarCodRenteseg->descripcion) ? $buscarCodRenteseg->descripcion : NULL;;
+                    $rowBuscarPorMovil->motivo_bloque_renteseg = isset($buscarCodRenteseg->id) ? $buscarCodRenteseg->id : NULL;
+
+                    $save = FormatoDiecisiete::guardarBloqueoAbonado((Array)$rowBuscarPorMovil);
+                    if (!$save){
+                        throw new Exception('Se producto un error al guardar bloqueo en SIG.');
+                    }
+                }
+            }
+
+            #sms
+            if (in_array(intval($request['accion']), [8, 9, 10, 11]))
+            {
+                $texto8 = "Hola cliente DOLPHIN, el IMEI del equipo terminal móvil es detectado inválido y será bloqueado en un plazo máximo de dos días hábiles, de recibido el SMS.";
+                $texto9 = "Hola cliente DOLPHIN, el IMEI del equipo terminal móvil es detectado duplicado o clonado y será bloqueado en un plazo máximo de dos días hábiles de recibido este SMS.";
+                $texto10 = "Hola cliente DOLPHIN, el IMEI del equipo terminal móvil no ha sido encontrado en lista blanca ni en la lista negra, debiendo tramitar su registro en un plazo máximo de dos días hábiles de recibido este SMS, caso contrario será bloqueado.";
+                $texto11 = "El equipo terminal móvil excede cantidad permitida adquirida en extranjero, y será bloqueado en un plazo máximo de dos días hábiles, de recibido este SMS.";
+
+                $texto_sms_update = $texto8;
+                $textDecode = str_replace(' ','%20', utf8_decode(($texto8)));
+
+                if (intval($request['accion'] == 9)){
+                    $textDecode = str_replace(' ','%20', utf8_decode(trim($texto9)));
+                    $texto_sms_update = $texto9;
+                }
+
+                if (intval($request['accion'] == 10)){
+                    $textDecode = str_replace(' ','%20', utf8_decode(trim($texto10)));
+                    $texto_sms_update = $texto10;
+                }
+
+                if (intval($request['accion'] == 11)){
+                    $textDecode = str_replace(' ','%20', utf8_decode(trim($texto11)));
+                    $texto_sms_update = $texto11;
+                }
+
+                $responseSms = RentesegApi::sendSmsApi($request['numServicio'], $textDecode);
+                if ($responseSms == 0){
+                    throw new Exception('Se producto un error al enviar SMS al abonado.');
+                }
+
+                if ($idFormato17)
+                {
+                    $updateForm = FormatoDiecisiete::findOrfail($idFormato17->id);
+                    $updateForm->envio_sms = 1;
+                    $updateForm->text_sms = $texto_sms_update;
+                    $updateForm->fecha_envio_sms = date('Y-m-d H:i:s');
+                    $updateForm->update();
+                }else{
+                    throw new Exception('Se producto un error al enviar SMS al abonado.');
+                }
+            }
+
+            DB::commit();
+            return response([
+                "fechaMensaje" => date('Ymdhis'),
+                "codigoMensaje" => $request['codigoMensaje'],
+                "idProceso" => $request['idProceso']
+            ]);
+
+        } catch (Exception $th)
+        {
+            DB::rollBack();
+            return response([
+                "fechaMensaje" => date('Ymdhis'),
+                "error" => $th->getMessage()
+            ], 400);
+        }
+    }
+
+    public function convertImeiLuhn($number)
+    {
+        $sum = 0;
+        foreach (str_split($number) as $clave => $num)
+        {
+            $clave = $clave+1;
+            $num_nuevo = 0;
+            if (($clave % 2) == 0) {
+                $num_nuevo = $num*2;
+            }else {
+                $num_nuevo = $num;
+            }
+            $sum += array_sum( str_split($num_nuevo) );
+        }
+
+        return "$number".($sum * 9) % 10;
+    }
+
+    public function robotSmsBloqueo()
+    {
+        try {
+            $list = FormatoDiecisiete::buscarSmsEnviados();
+            foreach ($list as $key => $item)
+            {
+                $createDate = new DateTime($item->fecha_envio_sms);
+                $dateNow = new DateTime(date('Y-m-d H:i:s'));
+                # Agregar 12 horas
+                $createDate->add((new DateInterval('PT12H')));
+                $dateAdd = $createDate->format('Y-m-d H:i:s');
+
+                if ($dateAdd <= $dateNow->format('Y-m-d h:i:s'))
+                {
+                    $listMotivoBlock = ["","","","","","","","","BIN", "BCD", "BLB", "BEX"];
+                    $requestM = [
+                        "fec_hor" => $item->fec_hor_men,
+                        "codigo_mensaje" => $item->codigo_mensaje,
+                        "num_secuencial_renteseg" => $item->num_secuencial_renteseg,
+                        "num_servicio" => $item->num_servicio,
+                        "fec_hor_blo_des" => date('Ymdhis'),
+                        "imei" => $item->imei,
+                        "motsupension_reactservicio" => $listMotivoBlock[intval($item->accion_realizar)]
+                    ];
+
+                    $requestBlock = new Request($requestM);
+                    $objDecode19 = json_decode(FormatoDiecinueveController::store($requestBlock));
+                    $objAthonet = json_decode(RentesegApi::disableEstatusService($item->imei));
+
+                    $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($item->accion_realizar);
+                    $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($item->num_servicio);
+
+                    if (intval($objDecode19->codigo) == 0){
+                        throw new Exception('Se producto un error al enviar el Formato 19.');
+                    }
+
+                    if (intval($objAthonet->code) == 0)
+                        throw new Exception('Se producto un error al bloquear en ATHONET: '.$item->num_servicio);
+
+                    if (!$rowBuscarPorMovil)
+                        throw new Exception('Se producto un error al buscar el número.');
+
+                    if ($rowBuscarPorMovil and $objDecode19->codigo == 1 and $objAthonet->code == 1) # Guardar en SIG
+                    {
+                        $rowBuscarPorMovil->telefono_reporta = NULL;
+                        $rowBuscarPorMovil->codigo_reporte = NULL;
+                        $rowBuscarPorMovil->fecha_bloqueo_desbloqueo = date('Y-m-d h:i:s');
+                        $rowBuscarPorMovil->fec_reg = date('Y-m-d h:i:s');
+                        $rowBuscarPorMovil->usu_reg = 'jvega';
+                        $rowBuscarPorMovil->activo = 'S';
+                        $rowBuscarPorMovil->numero_abonado = $item->num_servicio;
+                        $rowBuscarPorMovil->imei = $item->imei;
+                        $rowBuscarPorMovil->imsi = $item->imsi;
+                        $rowBuscarPorMovil->num_documento_legal = NULL;
+                        $rowBuscarPorMovil->obs = isset($buscarCodRenteseg->descripcion) ? $buscarCodRenteseg->descripcion : NULL;;
+                        $rowBuscarPorMovil->motivo_bloque_renteseg = isset($buscarCodRenteseg->id) ? $buscarCodRenteseg->id : NULL;
+
+                        $save = FormatoDiecisiete::guardarBloqueoAbonado((Array)$rowBuscarPorMovil);
+                        if (!$save){
+                            throw new Exception('Se producto un error al guardar bloqueo en SIG.');
+                        }
+                    }
+                }
+            }
+
+            FormatoDiecisiete::actualizarSmsBloqueado();
+            return response(['rta' => 'ok']);
+        } catch (Exception $th)
+        {
+            DB::rollBack();
+            return response([
+                "fechaMensaje" => date('Ymdhis'),
+                "error" => $th->getMessage()
+            ], 400);
+        }
+    }
+}
