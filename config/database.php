@@ -78,14 +78,14 @@ return [
             'sslmode' => 'prefer',
         ],
 
-        'pgsql_sig' => [
+        'pgsql_cdr' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),
-            'host' => env('DB_HOST_SIG', '127.0.0.1'),
-            'port' => env('DB_PORT_SIG', '5432'),
-            'database' => env('DB_DATABASE_SIG', 'forge'),
-            'username' => env('DB_USERNAME_SIG', 'forge'),
-            'password' => env('DB_PASSWORD_SIG', ''),
+            'host' => env('DB_HOST_CDR', '127.0.0.1'),
+            'port' => env('DB_PORT_CDR', '5432'),
+            'database' => env('DB_DATABASE_CDR', 'forge'),
+            'username' => env('DB_USERNAME_CDR', 'forge'),
+            'password' => env('DB_PASSWORD_CDR', ''),
             'charset' => 'utf8',
             'prefix' => '',
             'prefix_indexes' => true,
@@ -158,5 +158,4 @@ return [
         ],
 
     ],
-
 ];

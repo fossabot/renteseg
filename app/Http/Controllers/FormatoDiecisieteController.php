@@ -89,7 +89,6 @@ class FormatoDiecisieteController extends Controller
 
                 $requestBlock = new Request($requestM);
                 $objDecode19 = json_decode(FormatoDiecinueveController::store($requestBlock));
-                $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei']));
 
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
@@ -101,6 +100,8 @@ class FormatoDiecisieteController extends Controller
                 if (intval($objDecode19->codigo) == 0){
                     throw new Exception('Se producto un error al enviar el Formato 19.');
                 }
+
+                $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei']));
 
                 if (intval($objAthonet->code) == 0)
                     throw new Exception('Se producto un error al bloquear en ATHONET');
