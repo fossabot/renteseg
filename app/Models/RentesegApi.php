@@ -67,8 +67,19 @@ class RentesegApi extends Model
         return ['response' => $response, 'httpcode' => $httpcode];
     }
 
-    public static function getEffectiveDate($token, $pameters=[])
+    public static function getEffectiveDate($token, $formato)
     {
+
+        $data_res_form_diec=array(
+
+            "fechaMensaje"=>$formato->fec_hor,
+            "codigoMensaje"=>$formato->codigo_mensaje,
+            "idProceso"=>$formato->num_secuencial_renteseg,
+            "numServicio"=>$formato->num_servicio,
+            "imei"=>$formato->imei,
+            "fechaHoraBloqDesbloq"=>$formato->fec_hor_blo_des,
+            "motivoBloqDesbloq"=>$formato->motsupension_reactservicio,
+        );
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
@@ -80,7 +91,7 @@ class RentesegApi extends Model
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
         CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => json_encode($pameters),
+        CURLOPT_POSTFIELDS => json_encode($data_res_form_diec),
         CURLOPT_HTTPHEADER => array(
                 'Authorization: Bearer '.$token,
                 'Content-Type: application/json'
@@ -95,7 +106,7 @@ class RentesegApi extends Model
 
         curl_close($curl);
 
-        return ['response' => $response, 'httpcode' => $httpcode];
+        return ['response' => json_decode($response), 'httpcode' => $httpcode];
     }
 
     public static function getUnblock($token, $formato)

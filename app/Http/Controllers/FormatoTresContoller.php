@@ -90,6 +90,12 @@ public static function store(Request $request){
 
     if($formatotres){
         $response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
+        if($response['httpcode']==500){
+         return   json_encode([
+                "error" => 1,
+                "mensaje" => "NO esta funcionando la api de renteseg",
+         ]);
+        }
         $accimei='';
         $accservi='';
         $imeid='';
@@ -139,14 +145,7 @@ function error_validate(Request $request){
     /* usamos el metro create para hacer el insert en la tabla  */
        $formatotres=formatotres::create($request->all());
 
-       return $formatotres?json_encode([
-        "codigo" => 1,
-        "mensaje" => "success_error",
-        ]):
-        json_encode([
-            "codigo" => 0,
-            "mensaje" => "error_error",
-        ]);
+       return $formatotres?false:false;
 }
 
 
