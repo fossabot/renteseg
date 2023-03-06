@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use GuzzleHttp\Client;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Validator;
 use PharIo\Manifest\RequiresElement;
@@ -79,6 +80,8 @@ public static function store(Request $request){
 /*         $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
         $sequenciaR=json_decode($rpt->response); */
         /* dd($sequenciaR); */
+
+    DB::beginTransaction();
     $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
     $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
     $request->merge(['fec_hor_men' => $sequenciaR->fechaMensaje]);
@@ -89,8 +92,10 @@ public static function store(Request $request){
 
 
     if($formatotres){
-        $response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
+        //$response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
+        $response=['response' =>json_decode("{\"codigoMensaje\":\"103\",\"fechaMensaje\":\"20230218101455\",\"imei\":\"498815265402728\",\"accionImei\":\"B\",\"accionServicio\":\"SSP\",\"idProceso\":\"545488841484\"}"), 'httpcode' => 200];
         if($response['httpcode']==500){
+        DB::rollBack();
          return   json_encode([
                 "error" => 1,
                 "mensaje" => "NO esta funcionando la api de renteseg",
@@ -125,6 +130,7 @@ public static function store(Request $request){
             'acc_rea_ser'=>$accservi,
             'codigo_error'=>$cod_err,
         ]);
+        DB::commit();
         return $formatocuatro?json_encode([
             "codigo" => 1,
             "mensaje" => "success",
