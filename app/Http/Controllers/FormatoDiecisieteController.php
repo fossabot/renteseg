@@ -81,7 +81,7 @@ class FormatoDiecisieteController extends Controller
                 ];
 
                 $requestBlock = new Request($requestM);
-                $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock)); # 1
+                $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock)); #1
 
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
@@ -108,7 +108,6 @@ class FormatoDiecisieteController extends Controller
                         # Enviar correo de falla
                         throw new Exception('Se producto un error al enviar el FTP.');
                     }
-
                 }else{
                     # Enviar correo de falla
                     throw new Exception('Se producto un error al enviar el Formato 19.'.$objResponse19->mensaje);

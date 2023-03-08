@@ -31,11 +31,11 @@ class RentesegApi extends Model
         curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
 
         $token = curl_exec($curl);
-        $json_decode=json_decode($token)->access_token;
+        $json_decode = ($token) ? json_decode($token)->access_token : null;
         $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         curl_close($curl);
-        return ['token' => $json_decode, 'httpcode' => $httpcode];
+        return ['token' => $json_decode, 'httpcode' => $httpcode, "status" => !$token ? false : true];
     }
 
     public static function getSecuencia($token)
@@ -69,9 +69,7 @@ class RentesegApi extends Model
 
     public static function getEffectiveDate($token, $formato)
     {
-
         $data_res_form_diec=array(
-
             "fechaMensaje"=>$formato->fec_hor,
             "codigoMensaje"=>$formato->codigo_mensaje,
             "idProceso"=>$formato->num_secuencial_renteseg,
