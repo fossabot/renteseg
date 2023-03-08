@@ -108,14 +108,14 @@ class RentesegApiController extends Controller
     public function rentesegLine(Request $request)
     {
         $token = RentesegApi::getToken([]);
-        
+
         // [
         //     "fechaMensaje" => "20221027101251",
         //     "codigoMensaje" =>  "201",
         //     "idProceso" =>  "001545484",
         //     "numServicio" =>  "985623698",
         //     "imei" =>  "498815265402728",
-        //     "imsi" =>  "498815265402728" 
+        //     "imsi" =>  "498815265402728"
         // ]
 
         $validator = Validator::make($request->all(), [
@@ -124,7 +124,7 @@ class RentesegApiController extends Controller
             "idProceso" => "required",
             "numServicio" => "required",
             "imei" => "required",
-            "imsi" => "required" 
+            "imsi" => "required"
         ]);
 
         if ($validator->fails())

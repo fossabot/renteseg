@@ -19,18 +19,18 @@ class FormatoDiecisieteController extends Controller
             DB::beginTransaction();
 
             $validator = Validator::make($request->all(), [
-                'fechaMensaje' => 'required',
-                'codigoMensaje' => 'required',
-                'idProceso' => 'required|digits:20',
-                "numServicio" => 'required|digits:9|integer',
-                'imei' => 'required|digits:15|integer',
-                'imsi' => 'required|digits:15|integer',
-                'accion' => 'required'
+                "fechaMensaje" => "required",
+                "codigoMensaje" => "required",
+                "idProceso" => "required|max:20",
+                "numServicio" => "required|digits:9|integer",
+                "imei" => "required|digits:15|integer",
+                "imsi" => "required|digits:15|integer",
+                "accion" => "required"
             ],[
                 "fechaMensaje.required" => "RENRC000036",
                 "codigoMensaje.required" => "RENRC000040",
                 "idProceso.required" => "RENRC000044",
-                "idProceso.digits" => "RENRC000045",
+                "idProceso.max" => "RENRC000045",
                 "numServicio.required" => "RENRC000024",
                 "numServicio.digits" => "RENRC000025",
                 "numServicio.integer" => "RENRC000027",
@@ -39,14 +39,7 @@ class FormatoDiecisieteController extends Controller
                 "imei.integer" => "RENRC000009",
                 "imsi.required" => "RENRC000031",
                 "imsi.digits" => "RENRC000032",
-                "imsi.integer" => "RENRC000034",
-                // "imei.imeiLuhn" => [
-                //     "imeiLuhn", function ($attibute, $value, $fail)
-                //     {
-                //         if ($this->convertImeiLuhn($value) == $value)
-                //             $fail('RENRC000010');
-                //     }
-                // ]
+                "imsi.integer" => "RENRC000034"
             ]);
 
             if ($validator->fails())
@@ -88,28 +81,40 @@ class FormatoDiecisieteController extends Controller
                 ];
 
                 $requestBlock = new Request($requestM);
-                $objDecode19 = json_decode(FormatoDiecinueveController::store($requestBlock));
+                $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock)); # 1
 
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
+
+                if (!$rowBuscarPorMovil)
+                    throw new Exception('Se producto un error al buscar el número.');
 
                 # Desbloqueo
                 if (intval($request['accion']) == 12)
                     $rowBuscarPorMovil->id_motivo = 3;
 
-                if (intval($objDecode19->codigo) == 0){
-                    throw new Exception('Se producto un error al enviar el Formato 19.');
+                if ($objResponse19->mensaje == 'Correcto')
+                {
+                    $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei']); #2
+                    if ($responseFtpOperator)
+                    {
+                        $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei'])); #3
+                        if (intval($objAthonet->code) == 0)
+                        {
+                            # Enviar correo de falla
+                            throw new Exception('Se producto un error al bloquear en ATHONET: '.$request['imei']);
+                        }
+                    }else{
+                        # Enviar correo de falla
+                        throw new Exception('Se producto un error al enviar el FTP.');
+                    }
+
+                }else{
+                    # Enviar correo de falla
+                    throw new Exception('Se producto un error al enviar el Formato 19.'.$objResponse19->mensaje);
                 }
 
-                $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei']));
-
-                if (intval($objAthonet->code) == 0)
-                    throw new Exception('Se producto un error al bloquear en ATHONET');
-
-                if (!$rowBuscarPorMovil)
-                    throw new Exception('Se producto un error al buscar el número.');
-
-                if ($rowBuscarPorMovil and $objDecode19->codigo == 1 and $objAthonet->code == 1) # Guardar en SIG
+                if ($rowBuscarPorMovil and $objResponse19->codigo == 1 and $objAthonet->code == 1) # Guardar en SIG
                 {
                     $rowBuscarPorMovil->telefono_reporta = NULL;
                     $rowBuscarPorMovil->codigo_reporte = NULL;
@@ -170,6 +175,7 @@ class FormatoDiecisieteController extends Controller
                     $updateForm->fecha_envio_sms = date('Y-m-d H:i:s');
                     $updateForm->update();
                 }else{
+                    #Enviar correo
                     throw new Exception('Se producto un error al enviar SMS al abonado.');
                 }
             }
@@ -235,23 +241,36 @@ class FormatoDiecisieteController extends Controller
                     ];
 
                     $requestBlock = new Request($requestM);
-                    $objDecode19 = json_decode(FormatoDiecinueveController::store($requestBlock));
-                    $objAthonet = json_decode(RentesegApi::disableEstatusService($item->imei));
+                    $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock));
 
                     $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($item->accion_realizar);
                     $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($item->num_servicio);
 
-                    if (intval($objDecode19->codigo) == 0){
+                    if ($objResponse19->mensaje == 'Correcto')
+                    {
+                        $responseFtpOperator = RentesegApi::generateFtpOperator($item['imei']); #2
+                        if ($responseFtpOperator)
+                        {
+                            $objAthonet = json_decode(RentesegApi::disableEstatusService($item['imei'])); #3
+                            if (intval($objAthonet->code) == 0)
+                            {
+                                # Enviar correo de falla
+                                throw new Exception('Se producto un error al bloquear en ATHONET: '.$item['imei']);
+                            }
+                        }else{
+                            # Enviar correo de falla
+                            throw new Exception('Se producto un error al enviar el FTP.');
+                        }
+
+                    }else{
+                        # Enviar correo de falla
                         throw new Exception('Se producto un error al enviar el Formato 19.');
                     }
-
-                    if (intval($objAthonet->code) == 0)
-                        throw new Exception('Se producto un error al bloquear en ATHONET: '.$item->num_servicio);
 
                     if (!$rowBuscarPorMovil)
                         throw new Exception('Se producto un error al buscar el número.');
 
-                    if ($rowBuscarPorMovil and $objDecode19->codigo == 1 and $objAthonet->code == 1) # Guardar en SIG
+                    if ($rowBuscarPorMovil and $objResponse19->codigo == 1 and $objAthonet->code == 1) # Guardar en SIG
                     {
                         $rowBuscarPorMovil->telefono_reporta = NULL;
                         $rowBuscarPorMovil->codigo_reporte = NULL;

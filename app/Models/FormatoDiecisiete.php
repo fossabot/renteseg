@@ -30,7 +30,7 @@ class FormatoDiecisiete extends Model
 
     /***
      * Guarda en Abonado Bloqueo: SIG
-     */
+    */
     public static function guardarBloqueoAbonado($params=[])
     {
         return DB::insert("INSERT INTO omv.abonado_bloqueo
