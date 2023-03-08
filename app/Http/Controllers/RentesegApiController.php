@@ -133,6 +133,15 @@ class RentesegApiController extends Controller
         echo Json::encode(RentesegApi::getLine($token['token'], $request->all()));
     }
 
+
+    public function block_unblock(Request $request){
+        $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
+
+        $response=RentesegApi::getUnblock($token["token"],$request->all());
+
+        return $response;
+    }
+
     /**
      * Store a newly created resource in storage.
      *

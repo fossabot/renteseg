@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\FormatoDiecinueveFormRequest;
 use App\Models\formatodicinueve;
 use App\Models\formatotres;
+use App\Models\RentesegApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use stdClass;
@@ -37,9 +38,8 @@ class FormatoDiecinueveController extends Controller
 
     public static function store(Request $request){
         $validator = Validator::make($request->all(),[
-            'fec_hor'=>'required|digits:14|string',
+
             'codigo_mensaje'=>'required',
-            'num_secuencial_renteseg'=>'required',
             'num_servicio'=>'nullable|digits:9|numeric',
             'imei'=>'required|digits:15|numeric',
             'fec_hor_blo_des'=>'required|digits:14|string',
@@ -50,32 +50,44 @@ class FormatoDiecinueveController extends Controller
 
         if ($validator->fails())
         {
-            $errors = json_decode($validator->errors());
-            return json_encode(["error" => $errors,]);
-        }
+            $request->merge(['subsana' => "S"]); // agregamos al post las varibles faltantes para hacer el guardado
+            /* usamos el metro create para hacer el insert en la tabla  */
+            $formdiecnu=formatodicinueve::create($request->all());
 
-        $formdiecnu=formatodicinueve::create($request->all());
-        if($formdiecnu){
-            $response=formatodicinueve::enviar_formato19($formdiecnu);
-            $cod="Correcto";
-            if(property_exists($response,'codigoRechazo')){
-
-                $cod=$response->codigoRechazo;
-            }
-            $update_form=formatodicinueve::findOrfail($formdiecnu->id);
-            $update_form->respuesta_renteseg=json_encode($response);
-            $update_form->update();
-
-            return $update_form?json_encode([
+            return $formdiecnu?json_encode([
                 "codigo" => 1,
-                "mensaje" => "success",
+                "mensaje" => "Error en las validaciones",
             ]):json_encode([
                 "codigo" => 0,
-                "mensaje" => "error",
+                "mensaje" =>"Erro",
             ]);
-       }
+        }else{
+            $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
+            $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
+            $request->merge(['fec_hor' => $sequenciaR->fechaMensaje]);
+            $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
+            $request->merge(['subsana' => "N"]); // agregamos al post las varibles faltantes para hacer el guardado
+            /* usamos el metro create para hacer el insert en la tabla  */
+            $formdiecnu=formatodicinueve::create($request->all());
+            if($formdiecnu){
+                $response=RentesegApi::getEffectiveDate($token["token"],$formdiecnu);
+                $cod="Correcto";
+                if(property_exists($response['response'],'codigoRechazo')){
 
+                    $cod=$response['response']->codigoRechazo;
+                }
+                $update_form=formatodicinueve::findOrfail($formdiecnu->id);
+                $update_form->respuesta_renteseg=json_encode($response['response']);
+                $update_form->update();
+
+                return $update_form?json_encode([
+                    "codigo" => 1,
+                    "mensaje" => $cod,
+                ]):json_encode([
+                    "codigo" => 0,
+                    "mensaje" => $cod,
+                ]);
+           }
+        }
     }
-
-
 }
