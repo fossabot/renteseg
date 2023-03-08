@@ -93,6 +93,7 @@ class FormatoDiecisieteController extends Controller
                 if (intval($request['accion']) == 12)
                     $rowBuscarPorMovil->id_motivo = 3;
 
+                $objResponse19->mensaje = 'Correcto'; # Mensaje de prueba
                 if ($objResponse19->mensaje == 'Correcto')
                 {
                     $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei']); #2

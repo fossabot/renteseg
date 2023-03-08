@@ -63,7 +63,6 @@ class FormatoDiecinueveController extends Controller
             ]);
         }else{
             $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
-            var_dump($token);
             $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
             $request->merge(['fec_hor' => $sequenciaR->fechaMensaje]);
             $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
