@@ -50,17 +50,20 @@ class FormatoUno extends Model
         'subsana'
     ];
 
-    public static function getLastImeiWithView()
+    public static function getLastImeiWithView($fecha)
     {
         $query = "select
-            26 as concecionario, x.msisdn as numero_telefonico,
+            26 as concecionario,
+            x.msisdn as numero_telefonico,
             case when trim(c_tipo_persona) = 'JURIDICA' then 2 else 1 end as tipo_abonado,
             case when trim(c_tipo_persona) = 'JURIDICA' then '' else c_nombres end as nombre_abonado,
             case when trim(c_tipo_persona) = 'JURIDICA' then '' else c_ape_paterno end as ape_pat_abonado,
             case when trim(c_tipo_persona) = 'JURIDICA' then '' else c_ape_materno end as ape_mat_abonado,
             case when trim(c_tipo_persona) = 'JURIDICA' then razon_social else '' end as razon_social,
             c_id_doc_legal_rent as tipo_documento_abonado, c_num_doc as num_documento_abonado,
-            cc_nombres as nom_rep_legal,  cc_ape_paterno as ape_pat_rep_legal, cc_ape_materno as ape_mat_rep_legal,
+            cc_nombres as nom_rep_legal,
+            cc_ape_paterno as ape_pat_rep_legal,
+            cc_ape_materno as ape_mat_rep_legal,
             cc_id_doc_legal_rent as tip_doc_rep_legal,
             cc_num_documento  as num_doc_rep_legal,
             nacionalidad as nacionalidad_abonado,
@@ -78,21 +81,20 @@ class FormatoUno extends Model
             case when fecha_vincula is not null then 1 else null end as uso_equipo,
             '' as origen_equipo,
             '' as fecha_declaracion_jurada,
-            trim(left(imei, 14)) as imei_modificado
+            trim(left(imei, 14)) as imei_modificado,
+            to_char(x.fecha_vincula, 'YYYYMMDD') as fecha_actualizacion
             from
             (
                 select --fecha,
                 a.msisdn,a.imsi,imei,tac,brand_name as marca,model_name as modelo,fecha_vincula
                 from cdr_control.cdr_imsi_imei_realtime as a inner join
                 (
-                    select --CAST(fecha_vincula AS date) as fecha,
+                    select
                     msisdn,max(fecha_vincula) as fecha_max
                     from cdr_control.cdr_imsi_imei_realtime
-                    where to_char(fecha_vincula, 'YYYYMMDD') = '20230228'
-                    -- and msisdn='926361550'
+                    where to_char(fecha_vincula, 'YYYYMMDD') = '$fecha'
                     group by --CAST(fecha_vincula AS date),
                     msisdn
-                    --order by max(fecha_vincula)
                 )
                 as b on a.fecha_vincula =b.fecha_max order by fecha_vincula
             ) as x

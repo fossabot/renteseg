@@ -55,7 +55,7 @@ class FormatoDiecinueveController extends Controller
         }
 
         $formdiecnu=formatodicinueve::create($request->all());
-       if($formdiecnu){
+        if($formdiecnu){
             $response=formatodicinueve::enviar_formato19($formdiecnu);
             $cod="Correcto";
             if(property_exists($response,'codigoRechazo')){

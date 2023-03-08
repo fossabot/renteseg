@@ -4,6 +4,7 @@ use App\Http\Controllers\FormatoDiecinueveController;
 use App\Http\Controllers\FormatoTresContoller;
 use App\Http\Controllers\TestBloqueoController;
 use App\Http\Controllers\FormatoDiecisieteController;
+use App\Http\Controllers\FormatoOnceController;
 use App\Http\Controllers\FormatoUnoController;
 use App\Http\Controllers\RentesegApiController;
 use Illuminate\Http\Request;
@@ -91,4 +92,5 @@ Route::post('/rentesegGetLine', [RentesegApiController::class, 'rentesegLine']);
 
 Route::post('test_controller',[test_api::class,'test']);
 
-Route::get('/pruebaF1',[FormatoUnoController::class, 'index']);
+Route::get('/formatoF1',[FormatoUnoController::class, 'index']);
+Route::get('/formatoF11',[FormatoOnceController::class, 'index']);

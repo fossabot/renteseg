@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Mail\FormatoUnoMail;
 use App\Models\FormatoUno;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class FormatoUnoController extends Controller
 {
@@ -16,13 +18,19 @@ class FormatoUnoController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         try {
 
             DB::beginTransaction();
-            $listViewImei = FormatoUno::getLastImeiWithView();
             $i = 0;
+            $errors = [];
+            $success = [];
+            $date = Carbon::parse(date('Ymd'));
+            // $dateYesterday = $date->subDay()->format('Ymd');
+            $dateYesterday = $request['fecha'] ;
+            $listViewImei = FormatoUno::getLastImeiWithView($dateYesterday);
+
             foreach ($listViewImei as $key => $viewImei)
             {
                 $i++;
@@ -53,14 +61,238 @@ class FormatoUnoController extends Controller
                 $vinculacionServicio = $viewImei->vinculacion_servicio;
                 $imei = $viewImei->imei;
                 $fechaHoraPrimeraVinculacion = $viewImei->fecha_hora_primera_vinculacion;
-                $origenEquipoTerminalMovil = !empty($viewImei->origen_equipo) ? $viewImei->origen_equipo : null;
-                $fechaDeclaracionJurada = !empty($viewImei->fecha_declaracion_jurada) ? $viewImei->fecha_declaracion_jurada : null;
-                $fechaActualizacion = date('Ymd');
+                $origenEquipoTerminalMovil = 2;
+                $fechaDeclaracionJurada = null;
+                $fechaActualizacion = $viewImei->fecha_actualizacion;
                 $imeiModificado = $viewImei->imei_modificado;
                 $imei_luhn = $this->cambiarImeiLuhn($imeiModificado);
 
-                # Realizar validaciones
-                $errors = [];
+                //VALIDA CAMPO 1 longitud de 8 y numerico
+                if(strlen($numFila) == 8 and is_numeric($numFila)){
+                    array_push($success,1);
+                }else{
+                    array_push($errors,1);
+                }
+
+                //VALIDA CAMPO 3 longitud de 9 y numerico
+                if(strlen($numServicioTelef) == 9 and is_numeric($numServicioTelef)){
+                    array_push($success,3);
+                }else{
+                    array_push($errors,3);
+                }
+
+                //validar campo 4 longitud 1 y numerico
+                if(strlen($tipoAbonado) ==1 and is_numeric(($tipoAbonado))){
+                    array_push($success,4);
+                }else{
+                    array_push($errors,4);
+                }
+
+                // validar campo 5  caracteres no mayor a 60
+                if(strlen($nombresAbonado)<=60){
+                    array_push($success,5);
+                }else{
+                    array_push($errors,5);
+                }
+
+                //validar campo 6 maximo 40
+                if(strlen($apellidosPaternoAbonado) <= 40)
+                {
+                    //si el tipo de abonado es 1 y el valor es vacio se reemplaza por un punto
+                    if($tipoAbonado == 1 and empty($apellidosPaternoAbonado)){
+                        $apellidosPaternoAbonado=".";
+                    }
+                    array_push($success,6);
+                }else{
+                    array_push($errors,6);
+                }
+
+                //validar campo 7 maximo 40
+                if(strlen($apellidosMaternoAbonado)<=40)
+                {
+                    //si el tipo de abonado es 1 y el valor es vacio se reemplaza por un punto
+                    if($tipoAbonado==1 and empty($apellidosMaternoAbonado)){
+                        $apellidosMaternoAbonado=".";
+                    }
+                    array_push($success,7);
+                }else{
+                    array_push($errors,7);
+                }
+
+                //validar campo 8 maximo 100
+                if(strlen($razonSocial) <= 100)
+                {
+                    array_push($success,8);
+                }else{
+                    array_push($errors,8);
+                }
+
+                // validar campo 9 longitud de 2 y  si tipo abonado es 1 el documento no puede ser ruc
+                if(strlen($tipoDocumentoLegal)==1 and $tipoAbonado==1 and $tipoDocumentoLegal != 2){
+                    array_push($success,9);
+                }// si tipo abonado 2 no puede ser otra cosa que ruc
+                elseif(strlen($tipoDocumentoLegal)==1 and $tipoAbonado == 2 and $tipoDocumentoLegal == 2){
+                    array_push($success,9);
+                }else{
+                    array_push($errors,9);
+                }
+
+                //validar campo 10
+                //abonado dni no debe superar los 8 digitos
+                if($numDocumentoLegal=="01" and strlen($numDocumentoLegal)==8){
+                    array_push($success,10);
+                }//abonado ruc no debe superar los 11 digitos
+                elseif($numDocumentoLegal=="02" and strlen($numDocumentoLegal)==11){
+                    array_push($success,10);
+                }//abonado cualquier otro documento no mayor de 20 aracteres
+                elseif($numDocumentoLegal !="01" and $numDocumentoLegal != "02" and strlen($numDocumentoLegal)<=20){
+                    array_push($success,10);
+                }else{
+                    array_push($errors,10);
+                }
+
+                //validar campo 11 maximo 60
+                if( $tipoAbonado == 2 and strlen($nombresRepresentanteLegal) <= 60){
+                    array_push($success,11);
+                }else{
+                    array_push($errors,11);
+                }
+
+                //validar campo 12 maximo 40
+                if(strlen($apellidoPaternoRepresentanteLegal)<=40){
+                    //si el tipo de abonado es 2 y el valor es vacio se reemplaza por un punto
+                    if($tipoAbonado==2 and empty($apellidoPaternoRepresentanteLegal)){
+                        $apellidoPaternoRepresentanteLegal=".";
+                    }
+                    array_push($success,12);
+                }else{
+                    array_push($errors,12);
+                }
+
+                //validar campo 13 maximo 40
+                if(strlen($apellidoMaternaRepresentanteLegal)<=40)
+                {
+                    //si el tipo de abonado es 2 y el valor es vacio se reemplaza por un punto
+                    if($tipoAbonado==2 and empty($apellidoMaternaRepresentanteLegal)){
+                        $apellidoMaternaRepresentanteLegal=".";
+                    }
+                    array_push($success,13);
+                }else{
+                    array_push($errors,13);
+                }
+
+                //validar campo 14  no aceptar ruc
+                if(strlen($tipoDocumentoPresentanteLegal)==1 and $tipoDocumentoPresentanteLegal!=2){
+                    array_push($success,14);
+                }else{
+                    array_push($errors,14);
+                }
+
+                //validar 15 si es dni solo 8 caracteres
+                if($tipoAbonado == 2 and $tipoDocumentoPresentanteLegal ==1 and strlen($numeroPresentanteLegal)==8){
+                    array_push($success,15);
+                }//si es distinto al dni maximo 20 caracteres
+                elseif($tipoAbonado == 2 and $tipoDocumentoPresentanteLegal !=1 and strlen($numeroPresentanteLegal)<=20){
+                    array_push($success,15);
+                }else{
+                    array_push($errors,15);
+                }
+
+                //validar campo 16 solo 3 caracteres
+                if($tipoAbonado == 1 and strlen($nacionalidadAbonado)==3){
+                    array_push($success, 16);
+                }elseif($tipoAbonado ==2 and $nacionalidadAbonado=="PER"){
+                    array_push($success, 16);
+                }else{
+                    array_push($errors, 16);
+                }
+
+                // Validar campo 17 si es de tipo 1 el imsi tiene datos y a su vez es maximo de 15
+                if ($vinculacionServicio == 1 and !empty($imsi) and strlen($imsi)==15) {
+                    array_push($success, 17);
+                }//si es 2 y el imsi esta vacio
+                elseif ($vinculacionServicio == 2 and empty($imsi)){
+                    array_push($success, 17);
+                }else{
+                    array_push($errors, 17);
+                }
+
+                //validar campo 18 solo contiene 1 caracter y solo se aceptan 1 2 y 3
+                if(strlen($modalidadContrato) == 1 and $modalidadContrato > 0 and $modalidadContrato < 4){
+                    array_push($success, 18);
+                }else{
+                    array_push($errors,18);
+                }
+
+                //validar campo 19 14 caracteres y no vacion
+                if(!empty($fechayHoraActivacion) and strlen($fechayHoraActivacion)==14 ) {
+                    array_push($success, 19);
+                }else{
+                    array_push($errors,19);
+                }
+
+                //validar campo 20 vacio y 2 caracteres
+                if(!empty($estadoServicio) and strlen($estadoServicio) ==1 ){
+                    array_push($success, 20);
+                }else{
+                    array_push($errors,20);
+                }
+
+                //validar 21 si el campo 20 es 02 no tiene que estar vacio y caracteres es 3
+                if ($estadoServicio=="02" and !empty($motivoSuspensionServicio) and strlen($motivoSuspensionServicio)==3) {
+                    array_push($success, 21);
+                }elseif($estadoServicio !="02" and empty($motivoSuspensionServicio)){
+                    array_push($success, 21);
+                }else{
+                    array_push($errors,21);
+                }
+
+                //validar 22 si el campo 20 es 02 no tiene que estar vacio y caracteres es 3
+                if ($estadoServicio == "04" and !empty($motivoBajaServicio) and strlen($motivoBajaServicio)==3) {
+                    array_push($success, 22);
+                }// si  no es 04 no tiene que tener datos
+                elseif($estadoServicio !="04" and empty($motivoBajaServicio)){
+                    array_push($success, 22);
+                }else{
+                    array_push($errors,22);
+                }
+
+                //validar 23  solo 1 caracter y que no sea nulo
+                if (strlen($vinculacionServicio) ==1 and !empty($vinculacionServicio)){
+                    array_push($success, 23);
+                }else{
+                    array_push($errors,23);
+                }
+
+                //validar 24 si vinculacion es 1 y el ime esta con datos y la longitud es de 15
+                if($vinculacionServicio ==1 and !empty($imei_luhn) and strlen($imei_luhn)==15){
+                    array_push($success, 24);
+                }// si la vinculacion es 2 y el imei esta vacio
+                elseif($vinculacionServicio ==2 and empty($imei_luhn)){
+                    array_push($success, 24);
+                }else{
+                    array_push($errors,24);
+                }
+
+                //validar campo 27 14 caracteres y no vacio
+                if(!empty($fechaHoraPrimeraVinculacion) and strlen($fechaHoraPrimeraVinculacion)==14 ) {
+                    array_push($success,27);
+                }// si la vinculacion es 2  y esta vacio
+                elseif($vinculacionServicio ==2 and empty($fechaHoraPrimeraVinculacion)){
+                    array_push($success, 27);
+                }else{
+                    array_push($errors,27);
+                }
+
+                //validar campo 30 14 caracteres y no vacio
+                if($origenEquipoTerminalMovil ==1 and !empty($fechaDeclaracionJurada) and strlen($fechaDeclaracionJurada) == 8){
+                    array_push($success,30);
+                } // si el origen es vacio o 2 y la fecha esta vacia
+                elseif(empty($origenEquipoTerminalMovil) || $origenEquipoTerminalMovil == 2 and empty($fechaDeclaracionJurada) || !empty($fechaDeclaracionJurada)){
+                    array_push($success,30);
+                }else{
+                    array_push($errors,30);
+                }
 
                 FormatoUno::create([
                     'num_fila' => $numFila,
@@ -94,16 +326,14 @@ class FormatoUnoController extends Controller
                     'fec_declaracion_jurada' => $fechaDeclaracionJurada,
                     'fec_actualizacion' => $fechaActualizacion,
                     'imei_luhn' => $imei_luhn,
-                    'fecha_declarado' => $imeiModificado,
+                    'fecha_declarado' => $dateYesterday,
                     'subsana' => (count($errors) > 0) ? 'S' : 'N'
                 ]);
             }
 
-            DB::commit();
-
             # Enviar correo
-            $asuntoMail =( count($errors) > 0) ? "ERROR AL GENERAR FORMATO RA" : "FORMATO RA GENERADO CORRECTAMENTE";
-            $bodyMail = (count($errors) > 0) ? "Mostrar los errores: " : "No se encontraron errores al generar el envio de registro de abonados";
+            $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO RA" : "FORMATO RA GENERADO CORRECTAMENTE";
+            $bodyMail = (count($errors) > 0) ? "Mostrar los errores: ".implode(' </br> ',$errors) : "No se encontraron errores al generar el envio de registro de abonados.";
 
             // Mail::raw($bodyMail, function ($message) use ($asuntoMail)
             // {
@@ -116,52 +346,60 @@ class FormatoUnoController extends Controller
             //     $message->priority(1);
             // });
 
-            // Mail::ra(['desarrollador01@dolphin.pe', 'cesar.valdivia@dolphin.pe' , 'igor.medina@dolphin.pe'])
-            //         ->send(new FormatoUnoMail($asuntoMail, $bodyMail));
-
             # Leer los datos almacenados en renteseg
-            $rowsFormat1 = FormatoUno::where('subsana', '=', 'N')->get();
-
-            foreach ($rowsFormat1 as $key => $row)
+            $descripcionFila = "";
+            $rowsFormatOne = FormatoUno::where([['subsana', '=', 'N'], ['fecha_declarado', '=', $dateYesterday]])->get();
+            foreach ($rowsFormatOne as $key => $row)
             {
                 $fila = $row->num_fila;
-                $cambio_num = $row->cambio_num;
-                $num_servicio = $row->num_servicio;
-                $titular_servicio = $row->titular_servicio;
-                $tipo_abonado = $row->tipo_abonado;
-                $nom_abonado = $row->nom_abonado;
-                $apepaterno_abonado = $row->apepaterno_abonado;
-                $apematerno_abonado = $row->apematerno_abonado;
-                $razon_social = $row->razon_social;
-                $tipo_doc_legal = $row->tipo_doc_legal;
-                $numdocumento = $row->numdocumento;
-                $nom_representante = $row->nom_representante;
-                $apepaterno_representante = $row->apepaterno_representante;
-                $tipdocumento_representante = $row->tipdocumento_representante;
-                $numdocumento_representante = $row->numdocumento_representante;
-                $nacionalidad_abonado = $row->nacionalidad_abonado;
+                $cambioNum = $row->cambio_num;
+                $numServicioTelf = $row->num_servicio;
+                $titularServicio = $row->titular_servicio;
+                $tipoAbonado = $row->tipo_abonado;
+                $nombresAbonado = $row->nom_abonado;
+                $apePaternoAbonado = $row->apepaterno_abonado;
+                $apeMaternoAbonado = $row->apematerno_abonado;
+                $razonSocial = $row->razon_social;
+                $tipoDocLegal = $row->tipo_doc_legal;
+                $numDocumento = $row->numdocumento;
+                $nomRepresentante = $row->nom_representante;
+                $apepaternoRepresentante = $row->apepaterno_representante;
+                $apematernoRepresentante = $row->apematerno_representante;
+                $tipoDocuRepresentante = $row->tipdocumento_representante;
+                $numDocuLegalRepresentante = $row->numdocumento_representante;
+                $nacionalidadAbonado = $row->nacionalidad_abonado;
                 $imsi = $row->imsi;
-                $tipo_contratacion = $row->tipo_contratacion;
-                $modalidad_contrato = $row->modalidad_contrato;
-                $fec_hor_activacion = $row->fec_hor_activacion;
-                $estado_servicio = $row->estado_servicio;
-                $motivo_suspension = $row->motivo_suspension;
-                $motivo_baja = $row->motivo_baja;
-                $vinculacion_servicio = $row->vinculacion_servicio;
+                $tipoContratacion = $row->tipo_contratacion;
+                $modalidadContrato = $row->modalidad_contrato;
+                $fecHoraActivacion = $row->fec_hor_activacion;
+                $estadoServicio = $row->estado_servicio;
+                $motivoSuspension = $row->motivo_suspension;
+                $motivo_BajaServ = $row->motivo_baja;
+                $vinculacionServicio = $row->vinculacion_servicio;
                 $imei = $row->imei;
-                $fec_hor_vinculacion = $row->fec_hor_vinculacion;
-                $orig_equip_terminal = $row->orig_equip_terminal;
-                $fec_declaracion_jurada = $row->fec_declaracion_jurada;
-                $fec_actualizacion = $row->fec_actualizacion;
-                $imei_luhn = $row->imei_luhn;
-                $fecha_declarado = $row->fecha_declarado;
+                $fecHoraVinculacion = $row->fec_hor_vinculacion;
+                $origenEquipoTerminal = $row->orig_equip_terminal;
+                $fecDeclaracionJurada = $row->fec_declaracion_jurada;
+                $fecActualizacion = $row->fec_actualizacion;
+                $imeiLuhn = $row->imei_luhn;
 
-                $descripcionfila = $row->num_fila.'|'.$row->cambio_num.'|'.$row->num_servicio.'|'.$row->titular_servicio.
-                                   "|".$row->tipo_abonado."|".$row->nom_abonado."|".$row->apepaterno_abonado."|".$row->apematerno_abonado.
-                                   "|";
+                $descripcionFila .= $fila.'|'.$cambioNum.'|'.$numServicioTelf.'|'.$titularServicio."|".$tipoAbonado."|".
+                                    $nombresAbonado."|".$apePaternoAbonado."|".$apeMaternoAbonado."|".$razonSocial."|".$tipoDocLegal."|".
+                                    $numDocumento."|".$nomRepresentante."|".$apepaternoRepresentante."|".$apematernoRepresentante."|".
+                                    $tipoDocuRepresentante."|".$numDocuLegalRepresentante."|".$nacionalidadAbonado."|".$imsi."|".$tipoContratacion."|".
+                                    $modalidadContrato."|".$fecHoraActivacion."|".$estadoServicio."|".$motivoSuspension."|".$motivo_BajaServ."|".$vinculacionServicio.
+                                    $imei."|".$fecHoraVinculacion."|".$origenEquipoTerminal."|".$fecDeclaracionJurada."|".$fecActualizacion;
+
+                if ($key < count($rowsFormatOne)-1)
+                    $descripcionFila .= "\n";
             }
 
-            return response(['state' => 1]);
+            if (!empty($descripcionFila))
+                Storage::disk('public')->put('RA/26_RA_'.$date->format('Ymdhis').'.txt', $descripcionFila);
+
+            DB::commit();
+
+            return response(['state' => 1 , 'message' => "Formato RA generado correctamente, ".count($rowsFormatOne)." registros.","errors" => implode('</br> ', $errors)]);
 
         } catch (Exception $ex) {
             DB::rollback();
@@ -169,7 +407,7 @@ class FormatoUnoController extends Controller
         }
     }
 
-    function cambiarImeiLuhn($number)
+    public function cambiarImeiLuhn($number)
     {
         $sum = 0;
         foreach (str_split($number) as $clave => $num)
@@ -178,10 +416,10 @@ class FormatoUnoController extends Controller
             $num_nuevo = 0;
             if (($clave % 2) == 0) {
               $num_nuevo = $num*2;
-            }else {
+            }else{
               $num_nuevo = $num;
             }
-            $sum += array_sum( str_split($num_nuevo));
+            $sum += array_sum(str_split($num_nuevo));
         }
 
         return "$number".($sum * 9) % 10;

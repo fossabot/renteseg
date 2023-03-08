@@ -17,7 +17,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('/',[test_api::class,'test']);
+Route::get('/', function()
+{
+    phpinfo();
+});
 
 Route::get('/login', function () {
 

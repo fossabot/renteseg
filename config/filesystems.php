@@ -52,7 +52,13 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ],
-
+        'ftp101' => [
+            'driver'   => 'sftp',
+            'host'     => '10.1.129.101',
+            'username' => 'usrdolphin',
+            'password' => 'dolphintetra',
+            'port'     => 22,
+        ]
     ],
 
     /*

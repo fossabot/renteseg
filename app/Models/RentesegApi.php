@@ -178,6 +178,9 @@ class RentesegApi extends Model
         return $response;
     }
 
+    /***
+     * Deshabilitar servicio por IMEI
+     */
     public static function disableEstatusService($imei)
     {
         $curl = curl_init();
