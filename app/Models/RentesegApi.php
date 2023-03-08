@@ -210,7 +210,7 @@ class RentesegApi extends Model
     /***
      * Deshabilitar servicio por IMEI
      */
-    public static function disableEstatusService($imei)
+    public static function disableEstatusService($imsi)
     {
         $curl = curl_init();
         curl_setopt_array($curl, array(
@@ -222,7 +222,7 @@ class RentesegApi extends Model
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => json_encode(['vp_imsi'=> $imei]),
+            CURLOPT_POSTFIELDS => json_encode(['vp_imsi'=> $imsi]),
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/json'
             )
