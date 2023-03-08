@@ -103,7 +103,7 @@ class FormatoDiecisieteController extends Controller
                         if (intval($objAthonet->code) == 0)
                         {
                             # Enviar correo de falla
-                            throw new Exception('Se producto un error al bloquear en ATHONET: '.$request['imei']);
+                            throw new Exception('Se producto un error al bloquear en ATHONET: '.$objAthonet->code);
                         }
                     }else{
                         # Enviar correo de falla
