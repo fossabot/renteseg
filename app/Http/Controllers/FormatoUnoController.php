@@ -119,6 +119,7 @@ class FormatoUnoController extends Controller
                     array_push($errors,7);
                 }
 
+                
                 //validar campo 8 maximo 100
                 if(strlen($razonSocial) <= 100)
                 {
