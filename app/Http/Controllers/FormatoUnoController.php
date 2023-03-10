@@ -129,7 +129,6 @@ class FormatoUnoController extends Controller
                     array_push($errors,8);
                 }
 
-                
                 // validar campo 9 longitud de 2 y  si tipo abonado es 1 el documento no puede ser ruc
                 if(strlen($tipoDocumentoLegal)==1 and $tipoAbonado==1 and $tipoDocumentoLegal != 2){
                     array_push($success,9);
