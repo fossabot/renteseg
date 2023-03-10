@@ -196,8 +196,8 @@ class FormatoDiecisieteController extends Controller
         {
             #Enviar correo Electronico
             $datos = [
-                'type_subject' => "ERROR AL GENERAR FORMATO 11" ,
-                'message' => "Mostrar los errores: <br>".$ex->getMessage()
+                'type_subject' => "ERROR AL GENERAR FORMATO 11",
+                'message' => "Mostrar los errores: <br> ".$ex->getMessage()
             ];
             Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
