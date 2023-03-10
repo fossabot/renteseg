@@ -209,8 +209,10 @@ class RentesegApi extends Model
 
     /***
      * Deshabilitar servicio por IMEI
+     * Return => $result['msg'] : String;
+                 $result['code'] : 1|0;
      */
-    public static function disableEstatusService($imei)
+    public static function disableEstatusService($imsi)
     {
         $curl = curl_init();
         curl_setopt_array($curl, array(
@@ -222,7 +224,35 @@ class RentesegApi extends Model
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => json_encode(['vp_imsi'=> $imei]),
+            CURLOPT_POSTFIELDS => json_encode(['vp_imsi'=> $imsi]),
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json'
+            )
+        ));
+
+        $response = curl_exec($curl);
+        curl_close($curl);
+        return ($response) ? $response : 0;
+    }
+
+    /***
+     * Deshabilitar servicio por IMEI
+     * Return => $result['msg'] : String;
+                 $result['code'] : 1|0;
+     */
+    public static function enableEstatusService($imsi)
+    {
+        $curl = curl_init();
+        curl_setopt_array($curl, array(
+            CURLOPT_URL => 'http://10.1.129.96/api/activarEstadoServicio',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => json_encode(['vp_imsi'=> $imsi]),
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/json'
             )

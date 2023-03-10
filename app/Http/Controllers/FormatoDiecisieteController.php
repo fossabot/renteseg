@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use stdClass;
 
 class FormatoDiecisieteController extends Controller
 {
@@ -82,6 +83,9 @@ class FormatoDiecisieteController extends Controller
 
                 $requestBlock = new Request($requestM);
                 $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock)); #1
+                // $objResponse19 = new stdClass();# Mensaje de prueba
+                // $objResponse19->codigo = 1;# Mensaje de prueba
+                // $objResponse19->mensaje = 'Correcto'; # Mensaje de prueba
 
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
@@ -89,17 +93,17 @@ class FormatoDiecisieteController extends Controller
                 if (!$rowBuscarPorMovil)
                     throw new Exception('Se producto un error al buscar el número.');
 
-                # Desbloqueo
-                if (intval($request['accion']) == 12)
-                    $rowBuscarPorMovil->id_motivo = 3;
-
-                $objResponse19->mensaje = 'Correcto'; # Mensaje de prueba
                 if ($objResponse19->mensaje == 'Correcto')
                 {
                     $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei']); #2
                     if ($responseFtpOperator)
                     {
-                        $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imei'])); #3
+                        if (intval($request['accion']) == 12) {  # Desbloqueo
+                            $rowBuscarPorMovil->id_motivo = 3;
+                            $objAthonet = json_decode(RentesegApi::enableEstatusService($request['imsi'])); #3
+                        }else
+                            $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi'])); #3
+
                         if (intval($objAthonet->code) == 0)
                         {
                             # Enviar correo de falla

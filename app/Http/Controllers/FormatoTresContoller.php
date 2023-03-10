@@ -54,7 +54,7 @@ public static function store(Request $request){
         $validator = Validator::make($request->all(),[
             /* 'fec_hor_men'=>'required|digits:14|string', */
             'codigo_mensaje'=>'required|digits:3',
-          /*   'num_secuencial_renteseg'=>'required', */
+            /*   'num_secuencial_renteseg'=>'required', */
             'num_servicio' => 'required|digits:9|numeric',
             'imsi' => 'required|digits:15|numeric',
             'imei' => 'required|digits:15|numeric',
@@ -106,7 +106,7 @@ public static function store(Request $request){
         $imeid='';
         $cod_err='';
         $cod="correcto";
-      /*   dd($response); */
+        /* dd($response); */
         if(property_exists($response['response'],'imei')){
            $imeid=$response['response']->imei;
         }
