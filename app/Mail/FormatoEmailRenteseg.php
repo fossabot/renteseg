@@ -7,21 +7,19 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class FormatoUnoMail extends Mailable
+class FormatoEmailRenteseg extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $text = '';
-    public $subject = '';
+    public $datos = [];
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($subject, $text)
+    public function __construct($datos)
     {
-        $this->subject = $subject;
-        $this->text = $text;
+        $this->datos = $datos;
     }
 
     /**
@@ -31,7 +29,8 @@ class FormatoUnoMail extends Mailable
      */
     public function build()
     {
-        return $this->subject($this->subject)
-                ->text($this->text);
+        return $this->markdown('emails.templateRenteseg')
+                    ->subject($this->datos['type_subject'])
+                    ->with('datos', $this->datos);
     }
 }

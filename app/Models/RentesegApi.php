@@ -74,7 +74,7 @@ class RentesegApi extends Model
             "codigoMensaje"=>$formato->codigo_mensaje,
             "idProceso"=>$formato->num_secuencial_renteseg,
             "numServicio"=>$formato->num_servicio,
-            "imei"=>$formato->imei,
+            "imei"=> $formato->imei,
             "fechaHoraBloqDesbloq"=>$formato->fec_hor_blo_des,
             "motivoBloqDesbloq"=>$formato->motsupension_reactservicio,
         );

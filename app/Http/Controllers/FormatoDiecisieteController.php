@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Mail\FormatoEmailRenteseg;
 use App\Models\FormatoDiecisiete;
 use App\Models\RentesegApi;
 use DateInterval;
@@ -9,6 +10,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use stdClass;
 
@@ -114,7 +116,6 @@ class FormatoDiecisieteController extends Controller
                         throw new Exception('Se producto un error al enviar el FTP.');
                     }
                 }else{
-                    # Enviar correo de falla
                     throw new Exception('Se producto un error al enviar el Formato 19.'.$objResponse19->mensaje);
                 }
 
@@ -191,12 +192,19 @@ class FormatoDiecisieteController extends Controller
                 "idProceso" => $request['idProceso']
             ]);
 
-        } catch (Exception $th)
+        } catch (Exception $ex)
         {
+            #Enviar correo Electronico
+            $datos = [
+                'type_subject' => "ERROR AL GENERAR FORMATO 11" ,
+                'message' => "Mostrar los errores: <br>".$ex->getMessage()
+            ];
+            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+
             DB::rollBack();
             return response([
                 "fechaMensaje" => date('Ymdhis'),
-                "error" => $th->getMessage()
+                "error" => $ex->getMessage()
             ], 400);
         }
     }
