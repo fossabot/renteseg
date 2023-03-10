@@ -93,16 +93,17 @@ class FormatoDiecisieteController extends Controller
                 if (!$rowBuscarPorMovil)
                     throw new Exception('Se producto un error al buscar el número.');
 
-                # Desbloqueo
-                if (intval($request['accion']) == 12)
-                    $rowBuscarPorMovil->id_motivo = 3;
-
                 if ($objResponse19->mensaje == 'Correcto')
                 {
                     $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei']); #2
                     if ($responseFtpOperator)
                     {
-                        $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi'])); #3
+                        if (intval($request['accion']) == 12) {  # Desbloqueo
+                            $rowBuscarPorMovil->id_motivo = 3;
+                            $objAthonet = json_decode(RentesegApi::enableEstatusService($request['imsi'])); #3
+                        }else
+                            $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi'])); #3
+
                         if (intval($objAthonet->code) == 0)
                         {
                             # Enviar correo de falla
