@@ -29,7 +29,7 @@ class FormatoEmailRenteseg extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.templateRenteseg')
+        return $this->markdown('emails.TemplateRenteseg')
                     ->subject($this->datos['type_subject'])
                     ->with('datos', $this->datos);
     }
