@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Mail\FormatoEmailRenteseg;
 use App\Models\FormatoOnce;
 use App\Models\FormatoUno;
 use Carbon\Carbon;
@@ -63,18 +64,12 @@ class FormatoOnceController extends Controller
 
             #Enviar correo
             $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO 11" : "FORMATO 11 GENERADO CORRECTAMENTE";
-            $bodyMail = (count($errors) > 0) ? "Mostrar los errores: ".implode(' </br> ',$errors) : "No se encontraron errores al generar el envío de registro de abonados";
-
-            // Mail::raw($bodyMail, function ($message) use ($asuntoMail)
-            // {
-            //     $message->from('sigilvilcaj@gmail.com', 'Julio Cesar');
-            //     $message->sender('sigilvilcaj@gmail.com', 'Sigil Vilca');
-            //     // $message->to('john@johndoe.com', 'John Doe');
-            //     // $message->cc('john@johndoe.com', 'John Doe');
-            //     // $message->bcc('john@johndoe.com', 'John Doe');
-            //     $message->subject($asuntoMail);
-            //     $message->priority(1);
-            // });
+            $bodyMail = (count($errors) > 0) ? "Mostrar los errores: ".implode(' </br> ',$errors) : "No se encontraron errores al generar Formato 11 de abonados";
+            $datos = [
+                'type_subject' => $asuntoMail,
+                'message' => $bodyMail
+            ];
+            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             $descripcionFila = "";
             $rowsFormatOnce = FormatoOnce::where([['fec_hor_vinculacion', 'like', '%'.$dateYesterday.'%'], ['subsana', '=', 'N']])->get();
@@ -100,7 +95,14 @@ class FormatoOnceController extends Controller
             DB::commit();
             return response(['state' => 1, 'message' => "Formato 11 generado correctamente, ".count($rowsFormatOnce)." registros."]);
 
-        } catch (Exception $ex) {
+        } catch (Exception $ex)
+        {
+            $datos = [
+                'type_subject' => "ERROR AL GENERAR FORMATO 11" ,
+                'message' => "Mostrar los errores: ".implode(' </br> ',$errors).' <br><strong>Obervacviones: </strong>'.$ex->getMessage()
+            ];
+            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+
             DB::rollback();
             return response(['error' => $ex->getMessage()], 400);
         }
