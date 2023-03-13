@@ -18,7 +18,6 @@ class FormatoOnceController extends Controller
     public function index(Request $request)
     {
         try {
-
             DB::beginTransaction();
             $i = 0;
             $errors = [];
