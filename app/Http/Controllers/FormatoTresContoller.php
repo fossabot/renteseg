@@ -74,8 +74,12 @@ public static function store(Request $request){
 
         if ($validator->fails())
         {
-            $errors = json_decode($validator->errors());
-            return json_encode(["error" => $errors]);
+                $request->merge(['subsana' => "S"]);
+                $formatotres=formatotres::create($request->all());
+
+                return $formatotres?false:false;
+    /*          $errors = json_decode($validator->errors());
+                return json_encode(["error" => $errors]); */
         }
 
         /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
@@ -94,7 +98,7 @@ public static function store(Request $request){
     if($formatotres){
         // $response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
         $response=['response' =>json_decode("{\"codigoMensaje\":\"103\",\"fechaMensaje\":\"$sequenciaR->fechaMensaje\",\"imei\":\"$formatotres->imei\",\"accionImei\":\"B\",\"accionServicio\":\"SSP\",\"idProceso\":\"545488841484\"}"), 'httpcode' => 200];
-        if($response['httpcode'] !=200){
+        if($response['httpcode'] ==500){
         DB::rollBack();
             return  json_encode([
                 "error" => 1,

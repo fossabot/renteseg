@@ -48,27 +48,31 @@ class FormatoDiecinueveController extends Controller
             'motsupension_reactservicio'=>'nullable|string|min:3|max:3'
         ]);
 
+        $token=RentesegApi::getToken();//obtenemos token de renteseg
+        if($request->motsupension_reactservicio=="BAC" || $request->motsupension_reactservicio=="BPO" || $request->motsupension_reactservicio=="DMJ" ){
+            $sequenciaR = json_decode(RentesegApi::getSecuencia($token["token"])["response"]); //llamamos a la api para obtener la fecha del proceso y el id de proceso
+            $request->merge(['fec_hor' => $sequenciaR->fechaMensaje]);
+            $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
+
+        }else{
+            $request->merge(['fec_hor' => $request->fec_hor]);
+            $request->merge(['num_secuencial_renteseg' => $request->num_secuencial_renteseg]);
+        }
+
+        //validaciones
         if ($validator->fails())
         {
             $request->merge(['subsana' => "S"]); // agregamos al post las varibles faltantes para hacer el guardado
             /* usamos el metro create para hacer el insert en la tabla  */
             $formdiecnu = formatodicinueve::create($request->all());
 
-            return $formdiecnu?json_encode([
-                "codigo" => 1,
-                "mensaje" => "Error en las validaciones",
-            ]):json_encode([
-                "codigo" => 0,
-                "mensaje" =>"Erro",
-            ]);
+            return $formdiecnu?json_encode(["codigo" => 1,"mensaje" => "Error en las validaciones",]):json_encode(["codigo" => 0,"mensaje" =>"Error",]);
         }else{
 
-            $token=RentesegApi::getToken();//obtenemos token de renteseg
-            $sequenciaR = json_decode(RentesegApi::getSecuencia($token["token"])["response"]); //llamamos a la api para obtener la fecha del proceso y el id de proceso
-            $request->merge(['fec_hor' => $sequenciaR->fechaMensaje]);
-            $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
-            $request->merge(['subsana' => "N"]); // agregamos al post las varibles faltantes para hacer el guardado
-            /* usamos el metro create para hacer el insert en la tabla */
+
+
+        $request->merge(['subsana' => "N"]); // agregamos al post las varibles faltantes para hacer el guardado
+        /* usamos el metodo create para hacer el insert en la tabla */
 
             $formdiecnu=formatodicinueve::create($request->all());
             if($formdiecnu){
@@ -81,14 +85,8 @@ class FormatoDiecinueveController extends Controller
                 $update_form->respuesta_renteseg=json_encode($response['response']);
                 $update_form->update();
 
-                return $update_form?json_encode([
-                    "codigo" => 1,
-                    "mensaje" => $cod,
-                ]):json_encode([
-                    "codigo" => 0,
-                    "mensaje" => $cod,
-                ]);
-           }
+                return $update_form?json_encode(["codigo" => 1,"mensaje" => $cod]):json_encode(["codigo" => 0,"mensaje" => $cod,]);
+            }
         }
     }
 }

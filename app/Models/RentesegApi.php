@@ -77,6 +77,9 @@ class RentesegApi extends Model
             "imei"=> $formato->imei,
             "fechaHoraBloqDesbloq"=>$formato->fec_hor_blo_des,
             "motivoBloqDesbloq"=>$formato->motsupension_reactservicio,
+            "fechaHoraSuspReact"=>$formato->fec_hor_suspension,
+            "motivoSuspReact" =>$formato->motsupension_reactservicio
+
         );
         $curl = curl_init();
 
