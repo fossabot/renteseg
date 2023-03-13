@@ -47,7 +47,6 @@ class FormatoOnceController extends Controller
                     $errors['imei'] = "Error en la longitud del imei.";
                 }
                 
-
                 FormatoOnce::create([
                     'num_fila' => $numFila,
                     'num_servicio' => $numTelefonico,
