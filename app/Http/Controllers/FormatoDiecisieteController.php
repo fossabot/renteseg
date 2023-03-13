@@ -204,7 +204,8 @@ class FormatoDiecisieteController extends Controller
             DB::rollBack();
             return response([
                 "fechaMensaje" => date('Ymdhis'),
-                "error" => $ex->getMessage()
+                "error" => $ex->getMessage(),
+                'ubication' => 'FormatoDiecisieteController'
             ], 400);
         }
     }

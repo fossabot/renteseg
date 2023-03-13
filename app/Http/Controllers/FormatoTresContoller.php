@@ -49,6 +49,7 @@ public function data(){
     return $data_res;
 
 }
+
 public static function store(Request $request){
 
         $validator = Validator::make($request->all(),[
@@ -74,10 +75,10 @@ public static function store(Request $request){
         if ($validator->fails())
         {
             $errors = json_decode($validator->errors());
-            return json_encode(["error" => $errors,]);
+            return json_encode(["error" => $errors]);
         }
 
-/*         $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
+        /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
         $sequenciaR=json_decode($rpt->response); */
         /* dd($sequenciaR); */
 
@@ -87,26 +88,25 @@ public static function store(Request $request){
     $request->merge(['fec_hor_men' => $sequenciaR->fechaMensaje]);
     $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
     $request->merge(['subsana' => "N"]); // agregamos al post las varibles faltantes para hacer el guardado
-    /* usamos el metro create para hacer el insert en la tabla  */
+    /* usamos el metro create para hacer el insert en la tabla */
     $formatotres=formatotres::create($request->all());
 
-
     if($formatotres){
-        //$response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
-        $response=['response' =>json_decode("{\"codigoMensaje\":\"103\",\"fechaMensaje\":\"20230218101455\",\"imei\":\"498815265402728\",\"accionImei\":\"B\",\"accionServicio\":\"SSP\",\"idProceso\":\"545488841484\"}"), 'httpcode' => 200];
-        if($response['httpcode']==500){
+        // $response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
+        $response=['response' =>json_decode("{\"codigoMensaje\":\"103\",\"fechaMensaje\":\"$sequenciaR->fechaMensaje\",\"imei\":\"$formatotres->imei\",\"accionImei\":\"B\",\"accionServicio\":\"SSP\",\"idProceso\":\"545488841484\"}"), 'httpcode' => 200];
+        if($response['httpcode'] !=200){
         DB::rollBack();
-         return   json_encode([
+            return  json_encode([
                 "error" => 1,
                 "mensaje" => "NO esta funcionando la api de renteseg",
-         ]);
+            ]);
         }
         $accimei='';
         $accservi='';
         $imeid='';
         $cod_err='';
         $cod="correcto";
-        /* dd($response); */
+
         if(property_exists($response['response'],'imei')){
            $imeid=$response['response']->imei;
         }
