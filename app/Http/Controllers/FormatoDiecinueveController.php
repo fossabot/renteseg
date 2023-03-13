@@ -7,6 +7,7 @@ use App\Models\formatodicinueve;
 use App\Models\formatotres;
 use App\Models\RentesegApi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use stdClass;
 
@@ -73,18 +74,24 @@ class FormatoDiecinueveController extends Controller
 
         $request->merge(['subsana' => "N"]); // agregamos al post las varibles faltantes para hacer el guardado
         /* usamos el metodo create para hacer el insert en la tabla */
-
+            DB::beginTransaction();
             $formdiecnu=formatodicinueve::create($request->all());
             if($formdiecnu){
                 $response=RentesegApi::getEffectiveDate($token["token"],$formdiecnu);
                 $cod="Correcto";
-                if(property_exists($response['response'],'codigoRechazo')){
+                if(property_exists($response['response'],'codigoRechazo') ){
                     $cod=$response['response']->codigoRechazo;
+
+                }
+                if(property_exists($response['response'],'error')){
+                    $cod="Error en el servidor de Renteseg";
+                    DB::rollBack();
+                    return  json_encode(["error" => 1,"mensaje" => $cod,]);
                 }
                 $update_form=formatodicinueve::findOrfail($formdiecnu->id);
                 $update_form->respuesta_renteseg=json_encode($response['response']);
                 $update_form->update();
-
+                DB::commit();
                 return $update_form?json_encode(["codigo" => 1,"mensaje" => $cod]):json_encode(["codigo" => 0,"mensaje" => $cod,]);
             }
         }
