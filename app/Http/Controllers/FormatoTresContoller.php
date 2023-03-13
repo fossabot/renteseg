@@ -52,38 +52,37 @@ public function data(){
 
 public static function store(Request $request){
 
-        $validator = Validator::make($request->all(),[
-            /* 'fec_hor_men'=>'required|digits:14|string', */
-            'codigo_mensaje'=>'required|digits:3',
-            /*   'num_secuencial_renteseg'=>'required', */
-            'num_servicio' => 'required|digits:9|numeric',
-            'imsi' => 'required|digits:15|numeric',
-            'imei' => 'required|digits:15|numeric',
-            'medio_reporte' => 'required|digits:1|numeric|min:1|max:4',
-            'num_servicio_reporta' => 'required_if:medio_reporte,1|nullable|digits:9|numeric',
-            'fuente_reporte' => 'required|digits:1|numeric|min:1|max:4',
-            'motivo_reporte' => 'required|string|max:1',
-            'codigo_reporte' => 'required_if:motivo_reporte,"S","P","F"|nullable|alpha_num|size:20',
-            'fec_hor_rep' => 'required|digits:14|string',
-            'nombres_usuario' => 'required|string|max:60',
-            'apepaterno_usuario' => 'required|string|max:40',
-            'apematerno_usuario' => 'required|string|max:40',
-            'tipo_doc_legal' => 'required|digits:1|numeric|min:1|max:5',
-            'numdocumento' => 'required|numeric|digits_between:1,20',
-        ]);
+    $validator = Validator::make($request->all(),[
+        /* 'fec_hor_men'=>'required|digits:14|string', */
+        'codigo_mensaje'=>'required|digits:3',
+        /*   'num_secuencial_renteseg'=>'required', */
+        'num_servicio' => 'required|digits:9|numeric',
+        'imsi' => 'required|digits:15|numeric',
+        'imei' => 'required|digits:15|numeric',
+        'medio_reporte' => 'required|digits:1|numeric|min:1|max:4',
+        'num_servicio_reporta' => 'required_if:medio_reporte,1|nullable|digits:9|numeric',
+        'fuente_reporte' => 'required|digits:1|numeric|min:1|max:4',
+        'motivo_reporte' => 'required|string|max:1',
+        'codigo_reporte' => 'required_if:motivo_reporte,"S","P","F"|nullable|alpha_num|size:20',
+        'fec_hor_rep' => 'required|digits:14|string',
+        'nombres_usuario' => 'required|string|max:60',
+        'apepaterno_usuario' => 'required|string|max:40',
+        'apematerno_usuario' => 'required|string|max:40',
+        'tipo_doc_legal' => 'required|digits:1|numeric|min:1|max:5',
+        'numdocumento' => 'required|numeric|digits_between:1,20',
+    ]);
 
-        if ($validator->fails())
-        {
-            $errors = json_decode($validator->errors());
-            return json_encode(["error" => $errors]);
-        }
+    if ($validator->fails())
+    {
+        $errors = json_decode($validator->errors());
+        return json_encode(["error" => $errors]);
+    }
 
-        /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
-        $sequenciaR=json_decode($rpt->response); */
-        /* dd($sequenciaR); */
+    /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
+    $sequenciaR=json_decode($rpt->response); */
 
     DB::beginTransaction();
-    $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
+    $token=RentesegApi::getToken();//obtenemos token de renteseg
     $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
     $request->merge(['fec_hor_men' => $sequenciaR->fechaMensaje]);
     $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
