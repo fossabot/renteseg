@@ -84,10 +84,10 @@ class FormatoDiecisieteController extends Controller
                 ];
 
                 $requestBlock = new Request($requestM);
-                $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock)); #1
-                // $objResponse19 = new stdClass();# Mensaje de prueba
-                // $objResponse19->codigo = 1;# Mensaje de prueba
-                // $objResponse19->mensaje = 'Correcto'; # Mensaje de prueba
+                // $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock)); #1
+                $objResponse19 = new stdClass();# Mensaje de prueba
+                $objResponse19->codigo = 1;# Mensaje de prueba
+                $objResponse19->mensaje = 'Correcto'; # Mensaje de prueba
 
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
@@ -100,7 +100,7 @@ class FormatoDiecisieteController extends Controller
                     $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei']); #2
                     if ($responseFtpOperator)
                     {
-                        if (intval($request['accion']) == 12) {  # Desbloqueo
+                        if (intval($request['accion']) == 12) { # Desbloqueo
                             $rowBuscarPorMovil->id_motivo = 3;
                             $objAthonet = json_decode(RentesegApi::enableEstatusService($request['imsi'])); #3
                         }else
