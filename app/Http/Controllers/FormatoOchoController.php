@@ -31,7 +31,7 @@ class FormatoOchoController extends Controller
                     $descripcionFila .= "\n";
             }
 
-            Storage::disk('public')->put('F8/26_INOPEN_'.date('Ymdhis').'.txt', $descripcionFila);
+            Storage::disk('public')->put('F8/26_INOPEN_'.date('Ym').'.txt', $descripcionFila);
 
             # Enviar correo
             $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO 8" : "FORMATO 8 GENERADO CORRECTAMENTE";

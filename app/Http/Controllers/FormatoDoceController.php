@@ -31,7 +31,7 @@ class FormatoDoceController extends Controller
                     $descripcionFila .= "\n";
             }
 
-            Storage::disk('public')->put('F12/26_EQSERV_'.date('Ymdhis').'.txt', $descripcionFila);
+            Storage::disk('public')->put('F12/26_EQSERV_'.date('Ymd').'.txt', $descripcionFila);
 
             # Enviar correo
             $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO 12" : "FORMATO 12 GENERADO CORRECTAMENTE";

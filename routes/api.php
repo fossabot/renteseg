@@ -109,4 +109,3 @@ route::get('/formatoF8',[FormatoOchoController::class,'store']);
 
 #Formato 12
 route::get('/formatoF12',[FormatoDoceController::class,'store']);
-
