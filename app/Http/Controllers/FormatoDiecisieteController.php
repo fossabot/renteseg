@@ -75,7 +75,7 @@ class FormatoDiecisieteController extends Controller
                 $listMotivoBlock = ["","BSP","BII","BIS","BIN","BCD","BLB","BEX", "", "", "", "", "DMJ"];
                 $requestM = [
                     "fec_hor" => $request['fechaMensaje'],
-                    "codigo_mensaje" => "102",
+                    "codigo_mensaje" => $request['codigoMensaje'],
                     "num_secuencial_renteseg" => $request['idProceso'],
                     "num_servicio" => $request['numServicio'],
                     "fec_hor_blo_des" => date('Ymdhis'),

@@ -64,7 +64,7 @@ class FormatoDiecinueveController extends Controller
         if ($validator->fails())
         {
             $request->merge(['subsana' => "S"]); // agregamos al post las varibles faltantes para hacer el guardado
-            /* usamos el metro create para hacer el insert en la tabla  */
+            /* usamos el metro create para hacer el insert en la tabla */
             $formdiecnu = formatodicinueve::create($request->all());
 
             return $formdiecnu?json_encode(["codigo" => 1,"mensaje" => "Error en las validaciones",]):json_encode(["codigo" => 0,"mensaje" =>"Error",]);

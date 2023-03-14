@@ -5,6 +5,8 @@ use App\Http\Controllers\FormatoDiecinueveController;
 use App\Http\Controllers\FormatoTresContoller;
 use App\Http\Controllers\TestBloqueoController;
 use App\Http\Controllers\FormatoDiecisieteController;
+use App\Http\Controllers\FormatoDoceController;
+use App\Http\Controllers\FormatoOchoController;
 use App\Http\Controllers\FormatoOnceController;
 use App\Http\Controllers\FormatoUnoController;
 use App\Http\Controllers\RentesegApiController;
@@ -97,14 +99,14 @@ Route::post('test_controller',[test_api::class,'test']);
 
 Route::get('/formatoF1',[FormatoUnoController::class, 'index']);
 Route::get('/formatoF11',[FormatoOnceController::class, 'index']);
-/* bloqueo  renteseg */
 
+/* bloqueo  renteseg */
 route::post('/renteseg/block/unblock',[RentesegApiController::class,'block_unblock']);
-
 /* bloqueo  renteseg */
 
+#Formato 8
+route::get('/formatoF8',[FormatoOchoController::class,'store']);
 
-
-
-
+#Formato 12
+route::get('/formatoF12',[FormatoDoceController::class,'store']);
 
