@@ -86,13 +86,13 @@ class FormatoDiecinueveController extends Controller
                 if(property_exists($response['response'],'error')){
                     $cod="Error en el servidor de Renteseg";
                     DB::rollBack();
-                    return  json_encode(["error" => 1,"mensaje" => $cod,]);
+                    return  json_encode(["codigo" => 1,"mensaje" => $cod]);
                 }
                 $update_form=formatodicinueve::findOrfail($formdiecnu->id);
                 $update_form->respuesta_renteseg=json_encode($response['response']);
                 $update_form->update();
                 DB::commit();
-                return $update_form?json_encode(["codigo" => 1,"mensaje" => $cod]):json_encode(["codigo" => 0,"mensaje" => $cod,]);
+                return $update_form?json_encode(["codigo" => 1,"mensaje" => $cod]):json_encode(["codigo" => 0,"mensaje" => $cod]);
             }
         }
     }
