@@ -83,6 +83,7 @@ public static function store(Request $request){
     }
 
 
+    
     /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
     $sequenciaR=json_decode($rpt->response); */
 
@@ -105,6 +106,7 @@ public static function store(Request $request){
                 "mensaje" => "NO esta funcionando la api de renteseg",
             ]);
         }
+
         $accimei='';
         $accservi='';
         $imeid='';
