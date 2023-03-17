@@ -107,6 +107,7 @@ public static function store(Request $request){
             ]);
         }
 
+
         
         $accimei='';
         $accservi='';
