@@ -21,12 +21,13 @@ class FormatoUnoController extends Controller
      */
     public function index(Request $request)
     {
+        $errors = [];
+        $success = [];
+
         try {
 
             DB::beginTransaction();
             $i = 0;
-            $errors = [];
-            $success = [];
             $date = Carbon::parse(date('Ymd'));
             // $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday = $request['fecha'] ;
@@ -397,7 +398,8 @@ class FormatoUnoController extends Controller
             DB::commit();
             return response(['state' => 1 , 'message' => "Formato RA generado correctamente, ".count($rowsFormatOne)." registros.","errors" => implode('</br> ', $errors)]);
 
-        } catch (Exception $ex){
+        } catch (Exception $ex)
+        {
             $datos = [
                 'type_subject' => 'ERROR AL GENERAR FORMATO RA',
                 'message' => "Mostrar los errores: <br> ".implode(' </br> ',$errors).' <br><strong>Obervacviones: </strong>'.$ex->getMessage()
