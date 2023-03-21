@@ -63,6 +63,8 @@ class FormatoDiecisieteController extends Controller
                 $errors = json_decode($validator->errors());
                 $onlyKeys = Arr::flatten($errors); // Retorna todos los values de un array
 
+                $this->sendEmail("FORMATO 17: ERROR AL GENERAR Y PROCESAR EL TELÉFONO: ".$request['numServicio'], "<br><b>Imei: </b>".$request['imei'].
+                                "<br><b>Imsi: </b>".$request['imsi']." <br><b>Error: </b>".$onlyKeys[0]." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
                 return response([
                     "fechaMensaje" => $request['fechaMensaje'],
                     "codigoMensaje" => $request['codigoMensaje'],
@@ -81,8 +83,8 @@ class FormatoDiecisieteController extends Controller
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
 
                 if (!$rowBuscarPorMovil) {
-                    $message = 'Se producto un error al buscar el número.';
-                    $this->editarErrorFormato17($idFormato17, $message);
+                    $message = 'Se produjo un error al buscar el número del abonado.';
+                    $this->editarErrorFormato17($idFormato17->id, $message);
                     throw new Exception($message);
                 }
 
@@ -91,19 +93,21 @@ class FormatoDiecisieteController extends Controller
                 {
                     $rowBuscarPorMovil->id_motivo = 3;
                     $objAthonet = json_decode(RentesegApi::enableEstatusService($request['imsi'])); #3
+                    $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE BLOQUEO A ".$request['numServicio'],
+                        "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
                 }else{
                     $action = "D";
                     $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi'])); #3
+                    $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE DESBLOQUEO A ".$request['numServicio'],
+                        "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
                 }
 
-                // if (intval($objAthonet->code) == 0){
+                // if (intval($objAthonet->code) == 0)
                 //     throw new Exception('Se producto un error al bloquear en ATHONET: '.$objAthonet->code);
-                // }
 
                 $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei'], $action); #4
-                // if (!$responseFtpOperator){
+                // if (!$responseFtpOperator)
                 //     throw new Exception('Se producto un error al enviar el FTP.');
-                // }
 
                 if ($rowBuscarPorMovil and $objAthonet->code == 1) # Guardar en SIG
                 {
@@ -125,7 +129,7 @@ class FormatoDiecisieteController extends Controller
                     if (!$save)
                     {
                         $message = 'Se producto un error al guardar bloqueo en SIG.';
-                        $this->editarErrorFormato17($idFormato17, $message);
+                        $this->editarErrorFormato17($idFormato17->id, $message);
                         throw new Exception($message);
                     }
                 }
@@ -161,9 +165,12 @@ class FormatoDiecisieteController extends Controller
                 if ($responseSms == 0)
                 {
                     $message = 'Se producto un error al enviar SMS al abonado.';
-                    $this->editarErrorFormato17($idFormato17, $message);
+                    $this->editarErrorFormato17($idFormato17->id, $message);
                     throw new Exception($message);
                 }
+
+                $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE BLOQUEO, PREVIO ENVÍO DE SMS A ".$request['numServicio'], "Datos: <br><b>Imei: </b>".$request['imei'].
+                                "<br><b>Imsi: </b>".$request['imei']." <br><b>Sms: </b>".$texto_sms_update." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
 
                 if ($idFormato17)
                 {
@@ -174,7 +181,7 @@ class FormatoDiecisieteController extends Controller
                     $updateForm->update();
                 }else{
                     $message = 'Se producto un error al editar Formato 17.';
-                    $this->editarErrorFormato17($idFormato17, $message);
+                    $this->editarErrorFormato17($idFormato17->id, $message);
                     throw new Exception($message);
                 }
             }
@@ -186,14 +193,10 @@ class FormatoDiecisieteController extends Controller
                 "idProceso" => $request['idProceso']
             ]);
 
-        } catch (Exception $ex)
+        }
+        catch (Exception $ex)
         {
-            #Enviar correo Electronico
-            $datos = [
-                'type_subject' => "ERROR AL GENERAR FORMATO 11",
-                'message' => "Mostrar los errores: <br> ".$ex->getMessage()
-            ];
-            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            $this->sendEmail("ERROR AL GENERAR FORMATO 11", "Mostrar los errores: <br> ".$ex->getMessage());
             // DB::rollBack();
 
             return response([
@@ -314,8 +317,17 @@ class FormatoDiecisieteController extends Controller
     public function editarErrorFormato17($code, $errorJson)
     {
         $updateForm = FormatoDiecisiete::findOrfail($code);
-        $updateForm->errorJson = $errorJson;
+        $updateForm->json_error = $errorJson;
         $updateForm->subsana = "S";
         $updateForm->update();
+    }
+
+    public function sendEmail($subject, $body)
+    {
+        $datos = [
+            'type_subject' => $subject,
+            'message' => $body
+        ];
+        Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com', 'sigilvilcaj@gmail.com'])->send(new FormatoEmailRenteseg($datos));
     }
 }

@@ -34,8 +34,8 @@
                 <tr>
                   <td style="padding:0 0 36px 0;color:#153643;">
                     <h1 style="font-size:24px;margin:0 0 20px 0;font-family:Arial,sans-serif;"><?php echo $datos["type_subject"]; ?></h1>
-                    <p style="margin:0 0 12px 0;font-size:16px;line-height:24px;font-family:Arial,sans-serif;text-align:justify;"><?php echo $datos["message"]; ?></p>
-                    <p style="margin:0 0 12px 0;font-size:16px;line-height:24px;font-family:Arial,sans-serif;">Fecha: <?php echo date('d-m-Y h:i:s') ?></p>
+                    <p style="margin:0 0 2px 0;font-size:16px;line-height:24px;font-family:Arial,sans-serif;text-align:justify;"><?php echo $datos["message"]; ?></p>
+                    <p style="margin:0 0 12px 0;font-size:16px;line-height:24px;font-family:Arial,sans-serif;"><b>Fecha:</b> <?php echo date('d-m-Y h:i:s') ?></p>
                   </td>
                 </tr>
               </table>
