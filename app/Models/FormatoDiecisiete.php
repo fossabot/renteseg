@@ -12,7 +12,7 @@ class FormatoDiecisiete extends Model
     protected $table = 'renteseg.formato17_fase3_renteseg';
     protected $primaryKey = 'id';
     public $timestamps = false;
-    protected $fillable = ['fec_hor_men', 'codigo_mensaje', 'num_secuencial_renteseg', 'num_servicio', 'imei', 'imsi', 'accion_realizar'];
+    protected $fillable = ['fec_hor_men', 'codigo_mensaje', 'num_secuencial_renteseg', 'num_servicio', 'imei', 'imsi', 'accion_realizar', 'subsana','json_error'];
 
     public static function buscarPorMovil($mobile)
     {
@@ -23,8 +23,8 @@ class FormatoDiecisiete extends Model
                   left join omv.abonado a on a.id_sim =sa.id_sim
                   left join omv.contrato c on c.id_contrato =a.id_contrato
                   left join omv.cliente c2 on c2.id_cliente = c.id_cliente
-                  left join omv.tipo_documento_identidad tdi on tdi.id_documento =c2.id_documento
-                  where sa.msisdn like '%$mobile%';";
+                  left join omv.tipo_documento_identidad tdi on tdi.id_documento=c2.id_documento
+                  where sa.msisdn like '%$mobile%' AND s.id_estado=1;";
         return db::selectOne($query);
     }
 
@@ -54,14 +54,15 @@ class FormatoDiecisiete extends Model
                    num_documento_legal,
                    email,
                    obs,
-                   motivo_bloque_renteseg)
+                   motivo_bloque_renteseg,
+                   estado_validacion)
                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                    ",[
                         $params['id_motivo'],
                         $params['id_fuente'],
                         $params['id_abonado'],
                         $params['id_medio'],
-                        $params['id_documento'],
+                        !empty($params['id_documento']) ? $params['id_documento'] : "",
                         $params['telefono_reporta'],
                         $params['codigo_reporte'],
                         $params['fecha_bloqueo_desbloqueo'],
@@ -77,7 +78,8 @@ class FormatoDiecisiete extends Model
                         $params['num_documento_legal'],
                         $params['email'],
                         $params['obs'],
-                        $params['motivo_bloque_renteseg']
+                        $params['motivo_bloque_renteseg'],
+                        $params['estado_validacion'],
                    ]);
     }
 
@@ -103,5 +105,56 @@ class FormatoDiecisiete extends Model
 
         if (count($list) > 0)
             return DB::update("update renteseg.formato17_fase3_renteseg SET envio_sms='0' where id IN($strId)");
+    }
+
+    public static function actualizarBloqueoAbonado($id)
+    {
+        return DB::update("INSERT INTO omv.abonado_bloqueo(id_motivo,
+            id_fuente,
+            id_abonado,
+            id_medio,
+            id_documento,
+            telefono_reporta,
+            codigo_reporte,
+            fecha_bloqueo_desbloqueo,
+            usu_reg,
+            activo,
+            numero_abonado,
+            imei,
+            imsi,
+            nro_documento,
+            nombres,
+            ape_paterno,
+            ape_materno,
+            num_documento_legal,
+            email,
+            obs,
+            motivo_bloque_renteseg,
+            estado_validacion)
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        ",[
+            $params['id_motivo'],
+            $params['id_fuente'],
+            $params['id_abonado'],
+            $params['id_medio'],
+            !empty($params['id_documento']) ? $params['id_documento'] : "",
+            $params['telefono_reporta'],
+            $params['codigo_reporte'],
+            $params['fecha_bloqueo_desbloqueo'],
+            $params['usu_reg'],
+            $params['activo'],
+            $params['numero_abonado'],
+            $params['imei'],
+            $params['imsi'],
+            $params['nro_documento'],
+            $params['nombres'],
+            $params['ape_paterno'],
+            $params['ape_materno'],
+            $params['num_documento_legal'],
+            $params['email'],
+            $params['obs'],
+            $params['motivo_bloque_renteseg'],
+            $params['estado_validacion']
+        ]);
     }
 }

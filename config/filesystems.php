@@ -58,6 +58,13 @@ return [
             'username' => 'usrdolphin',
             'password' => 'dolphintetra',
             'port'     => 22,
+        ],
+        'sftp_claro' => [
+            'driver' => 'sftp',
+            'host' => env('SFTP_HOST','test.rebex.net'),
+            'port' => env('SFTP_PORT', 22),
+            'username' => env('SFTP_USERNAME','demo'),
+            'password' => env('SFTP_PASSWORD','password'),
         ]
     ],
 
