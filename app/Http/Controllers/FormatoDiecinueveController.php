@@ -70,8 +70,6 @@ class FormatoDiecinueveController extends Controller
             return $formdiecnu?json_encode(["codigo" => 1,"mensaje" => "Error en las validaciones",]):json_encode(["codigo" => 0,"mensaje" =>"Error",]);
         }else{
 
-
-
         $request->merge(['subsana' => "N"]); // agregamos al post las varibles faltantes para hacer el guardado
         /* usamos el metodo create para hacer el insert en la tabla */
             DB::beginTransaction();

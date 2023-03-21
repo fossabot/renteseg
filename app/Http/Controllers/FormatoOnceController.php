@@ -35,7 +35,7 @@ class FormatoOnceController extends Controller
                 $fechaHoraPrimeraVinculacion = $oneImsi->fecha_hora_primera_vinculacion;
                 $imsi = trim($oneImsi->imsi);
                 $abonadoTipo = $oneImsi->tipo_abonado;
-                $tipoDocumentoAbonado = $oneImsi->tipo_documento_abonado;
+                $tipoDocumentoAbonado = intval($oneImsi->tipo_documento_abonado);
                 $numDocumentoAbonado = $oneImsi->num_documento_abonado;
                 $imeiModificado = $oneImsi->imei_modificado;
                 $imeiLuhn = $this->cambiarImeiLuhn($imeiModificado);
@@ -46,7 +46,7 @@ class FormatoOnceController extends Controller
                 if (strlen($imei) <> 15){
                     $errors['imei'] = "Error en la longitud del imei.";
                 }
-                
+
                 FormatoOnce::create([
                     'num_fila' => $numFila,
                     'num_servicio' => $numTelefonico,
@@ -89,7 +89,7 @@ class FormatoOnceController extends Controller
             }
 
             if (!empty($descripcionFila))
-                Storage::disk('public')->put('F11/26_VINSERVIMEI_'.$dateYesterday.'.txt', $descripcionFila);
+                Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/F11/26_VINSERVIMEI_'.$dateYesterday.'.txt', $descripcionFila);
 
             DB::commit();
             return response(['state' => 1, 'message' => "Formato 11 generado correctamente, ".count($rowsFormatOnce)." registros."]);

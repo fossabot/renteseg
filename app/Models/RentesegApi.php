@@ -269,11 +269,11 @@ class RentesegApi extends Model
     /***
      * Deshabilitar servicio por IMEI
      */
-    public static function generateFtpOperator($imei)
+    public static function generateFtpOperator($imei, $action)
     {
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'http://10.1.129.96/api/generar/sftp/'.$imei,
+            CURLOPT_URL => 'http://10.1.129.96/api/generar/sftp/'.$imei.'/'.$action,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
