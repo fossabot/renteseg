@@ -10,4 +10,5 @@ class EntelApiController extends Controller
     {
 
     }
+    
 }
