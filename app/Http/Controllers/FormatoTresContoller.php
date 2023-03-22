@@ -11,6 +11,7 @@ use GuzzleHttp\Client;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Validator;
 use PharIo\Manifest\RequiresElement;
@@ -51,7 +52,7 @@ public function data(){
 }
 
 public static function store(Request $request){
-
+    Log::debug('empezando validacion del formato 3');
         $validator = Validator::make($request->all(),[
             /* 'fec_hor_men'=>'required|digits:14|string', */
             'codigo_mensaje'=>'required|digits:3',
@@ -74,6 +75,7 @@ public static function store(Request $request){
 
         if ($validator->fails())
         {
+            Log::debug('fallo en la validacion del formulario 3 se guarda con subsana S ');
                 $request->merge(['subsana' => "S"]);
                 $formatotres=formatotres::create($request->all());
 
@@ -85,6 +87,7 @@ public static function store(Request $request){
         /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
         $sequenciaR=json_decode($rpt->response); */
         /* dd($sequenciaR); */
+    Log::debug('Paso validacion del formato 3 procedemos con las transacciones');
 
     DB::beginTransaction();
     $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
