@@ -48,7 +48,6 @@ public function data(){
         array_push($data_res, $fila);
     }
     return $data_res;
-
 }
 
 public static function store(Request $request){
