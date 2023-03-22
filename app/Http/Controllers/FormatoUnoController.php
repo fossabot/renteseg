@@ -413,7 +413,6 @@ class FormatoUnoController extends Controller
                 'message' => $bodyMail
             ];
             Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
-
             DB::commit();
             return response(['state' => 1 , 'message' => "Formato RA generado correctamente, ".count($rowsFormatOne)." registros.","errors" => implode('</br> ', $errors), 'media' => $media]);
 

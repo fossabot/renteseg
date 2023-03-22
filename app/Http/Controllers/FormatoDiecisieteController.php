@@ -76,9 +76,6 @@ class FormatoDiecisieteController extends Controller
             # Bloqueo y desblqoueo
             if (in_array(intval($request['accion']), [1, 2, 3, 4, 5, 6, 7, 12]))
             {
-                $listMotivoBlock = ["","BSP","BII","BIS","BIN","BCD","BLB","BEX", "", "", "", "", "DMJ"];
-                // $listMotivoBlock[intval($request['accion'])];
-
                 $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
                 $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
 
@@ -91,14 +88,16 @@ class FormatoDiecisieteController extends Controller
                 $action = 'B';
                 if (intval($request['accion']) == 12) # Desbloqueo
                 {
-                    $rowBuscarPorMovil->id_motivo = 3;
-                    $objAthonet = json_decode(RentesegApi::enableEstatusService($request['imsi'])); #3
-                    $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE BLOQUEO A ".$request['numServicio'],
-                        "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
-                }else{
                     $action = "D";
-                    $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi'])); #3
+                    $rowBuscarPorMovil->id_motivo = 3;
+                    $objAthonet = json_decode(RentesegApi::enableEstatusService($request['imsi']));
+
                     $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE DESBLOQUEO A ".$request['numServicio'],
+                        "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
+                }else{ # Bloqueos
+
+                    $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi']));
+                    $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE BLOQUEO A ".$request['numServicio'],
                         "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
                 }
 
@@ -111,6 +110,9 @@ class FormatoDiecisieteController extends Controller
 
                 if ($rowBuscarPorMovil and $objAthonet->code == 1) # Guardar en SIG
                 {
+                    FormatoDiecisiete::updateDesactivarEstadoAbonado($rowBuscarPorMovil->id_abonado, ($action == "B") ? 2 : 1);
+                    FormatoDiecisiete::updateEstadoSim($request['imsi'], ($action == "B") ? 2 : 1);
+
                     $rowBuscarPorMovil->telefono_reporta = NULL;
                     $rowBuscarPorMovil->codigo_reporte = NULL;
                     $rowBuscarPorMovil->fecha_bloqueo_desbloqueo = date('Y-m-d H:i:s');
@@ -123,7 +125,7 @@ class FormatoDiecisieteController extends Controller
                     $rowBuscarPorMovil->num_documento_legal = NULL;
                     $rowBuscarPorMovil->obs = isset($buscarCodRenteseg->descripcion) ? $buscarCodRenteseg->descripcion : NULL;;
                     $rowBuscarPorMovil->motivo_bloque_renteseg = isset($buscarCodRenteseg->id) ? $buscarCodRenteseg->id : NULL;
-                    $rowBuscarPorMovil->estado_validacion = 'S';
+                    $rowBuscarPorMovil->estado_validacion = "S";
 
                     $save = FormatoDiecisiete::guardarBloqueoAbonado((Array)$rowBuscarPorMovil);
                     if (!$save)
@@ -192,7 +194,6 @@ class FormatoDiecisieteController extends Controller
                 "codigoMensaje" => $request['codigoMensaje'],
                 "idProceso" => $request['idProceso']
             ]);
-
         }
         catch (Exception $ex)
         {

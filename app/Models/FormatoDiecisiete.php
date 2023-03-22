@@ -24,7 +24,7 @@ class FormatoDiecisiete extends Model
                   left join omv.contrato c on c.id_contrato =a.id_contrato
                   left join omv.cliente c2 on c2.id_cliente = c.id_cliente
                   left join omv.tipo_documento_identidad tdi on tdi.id_documento=c2.id_documento
-                  where sa.msisdn like '%$mobile%' AND s.id_estado=1;";
+                  where sa.msisdn like '%$mobile%' AND s.id_estado in(1,2);";
         return db::selectOne($query);
     }
 
@@ -56,7 +56,7 @@ class FormatoDiecisiete extends Model
                    obs,
                    motivo_bloque_renteseg,
                    estado_validacion)
-                   VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                   VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                    ",[
                         $params['id_motivo'],
                         $params['id_fuente'],
@@ -107,54 +107,15 @@ class FormatoDiecisiete extends Model
             return DB::update("update renteseg.formato17_fase3_renteseg SET envio_sms='0' where id IN($strId)");
     }
 
-    public static function actualizarBloqueoAbonado($id)
+    public static function updateDesactivarEstadoAbonado($id_abonado, $estado)
     {
-        return DB::update("INSERT INTO omv.abonado_bloqueo(id_motivo,
-            id_fuente,
-            id_abonado,
-            id_medio,
-            id_documento,
-            telefono_reporta,
-            codigo_reporte,
-            fecha_bloqueo_desbloqueo,
-            usu_reg,
-            activo,
-            numero_abonado,
-            imei,
-            imsi,
-            nro_documento,
-            nombres,
-            ape_paterno,
-            ape_materno,
-            num_documento_legal,
-            email,
-            obs,
-            motivo_bloque_renteseg,
-            estado_validacion)
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-        ",[
-            $params['id_motivo'],
-            $params['id_fuente'],
-            $params['id_abonado'],
-            $params['id_medio'],
-            !empty($params['id_documento']) ? $params['id_documento'] : "",
-            $params['telefono_reporta'],
-            $params['codigo_reporte'],
-            $params['fecha_bloqueo_desbloqueo'],
-            $params['usu_reg'],
-            $params['activo'],
-            $params['numero_abonado'],
-            $params['imei'],
-            $params['imsi'],
-            $params['nro_documento'],
-            $params['nombres'],
-            $params['ape_paterno'],
-            $params['ape_materno'],
-            $params['num_documento_legal'],
-            $params['email'],
-            $params['obs'],
-            $params['motivo_bloque_renteseg'],
-            $params['estado_validacion']
-        ]);
-    }
+        $consulta = DB::insert('update omv.abonado set id_abonado_estado = ?, fecha_baja = now() where id_abonado = ?', [$estado, $id_abonado ]);
+        return $consulta;
+	}
+
+    public static function updateEstadoSim($imsi, $estado)
+    {
+        $consulta = DB::insert('update omv.sim set id_estado = ? where trim(imsi) = trim(?)',[ $estado, $imsi ]);
+        return $consulta;
+	}
 }
