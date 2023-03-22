@@ -11,6 +11,7 @@ use GuzzleHttp\Client;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Validator;
 use PharIo\Manifest\RequiresElement;
@@ -51,6 +52,7 @@ public function data(){
 }
 
 public static function store(Request $request){
+<<<<<<< HEAD
 
     $validator = Validator::make($request->all(),[
         /* 'fec_hor_men'=>'required|digits:14|string', */
@@ -76,16 +78,51 @@ public static function store(Request $request){
     {
             $request->merge(['subsana' => "S"]);
             $formatotres=formatotres::create($request->all());
+=======
+    Log::debug('empezando validacion del formato 3');
+        $validator = Validator::make($request->all(),[
+            /* 'fec_hor_men'=>'required|digits:14|string', */
+            'codigo_mensaje'=>'required|digits:3',
+            /*   'num_secuencial_renteseg'=>'required', */
+            'num_servicio' => 'required|digits:9|numeric',
+            'imsi' => 'required|digits:15|numeric',
+            'imei' => 'required|digits:15|numeric',
+            'medio_reporte' => 'required|digits:1|numeric|min:1|max:4',
+            'num_servicio_reporta' => 'required_if:medio_reporte,1|nullable|digits:9|numeric',
+            'fuente_reporte' => 'required|digits:1|numeric|min:1|max:4',
+            'motivo_reporte' => 'required|string|max:1',
+            'codigo_reporte' => 'required_if:motivo_reporte,"S","P","F"|nullable|alpha_num|size:20',
+            'fec_hor_rep' => 'required|digits:14|string',
+            'nombres_usuario' => 'required|string|max:60',
+            'apepaterno_usuario' => 'required|string|max:40',
+            'apematerno_usuario' => 'required|string|max:40',
+            'tipo_doc_legal' => 'required|digits:1|numeric|min:1|max:5',
+            'numdocumento' => 'required|numeric|digits_between:1,20',
+        ]);
+
+        if ($validator->fails())
+        {
+            Log::debug('fallo en la validacion del formulario 3 se guarda con subsana S ');
+                $request->merge(['subsana' => "S"]);
+                $formatotres=formatotres::create($request->all());
+>>>>>>> 0a2446c2a85907c2b70492925b72598c11f3342b
 
             return $formatotres?false:false;
             /* $errors = json_decode($validator->errors());
             return json_encode(["error" => $errors]); */
     }
 
+<<<<<<< HEAD
 
 
     /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
     $sequenciaR=json_decode($rpt->response); */
+=======
+        /* $rpt=json_decode('{"response":"{\"idProceso\":\"26202302180000000210\",\"fechaMensaje\":\"20230218101455\"}","httpcode":200}');
+        $sequenciaR=json_decode($rpt->response); */
+        /* dd($sequenciaR); */
+    Log::debug('Paso validacion del formato 3 procedemos con las transacciones');
+>>>>>>> 0a2446c2a85907c2b70492925b72598c11f3342b
 
     DB::beginTransaction();
     $token=RentesegApi::getToken();//obtenemos token de renteseg
