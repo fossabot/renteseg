@@ -50,6 +50,7 @@ public function data(){
     return $data_res;
 }
 
+
 public static function store(Request $request){
     Log::debug('empezando validacion del formato 3');
         $validator = Validator::make($request->all(),[
