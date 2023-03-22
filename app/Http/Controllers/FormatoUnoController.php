@@ -422,7 +422,7 @@ class FormatoUnoController extends Controller
                 'type_subject' => 'ERROR AL GENERAR FORMATO RA',
                 'message' => "Mostrar los errores: <br> ".implode(' </br> ',$errors).' <br><strong>Obervaciones: </strong>'.$ex->getMessage()
             ];
-            Mail::to(['sigilvilcaj@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
             DB::rollback();
             return response(['error' => $ex->getMessage()], 400);
         }
