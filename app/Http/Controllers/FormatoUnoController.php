@@ -402,8 +402,9 @@ class FormatoUnoController extends Controller
             }
 
             $media = '';
+            // $media = Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/RA/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
             if (!empty($descripcionFila))
-                $media = Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/RA/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
+                $media = Storage::disk('public')->put('F1/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
 
             # Enviar correo
             $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO RA" : "FORMATO RA GENERADO CORRECTAMENTE";
