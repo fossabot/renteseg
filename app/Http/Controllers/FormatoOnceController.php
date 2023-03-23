@@ -88,11 +88,13 @@ class FormatoOnceController extends Controller
                     $descripcionFila .= "\n";
             }
 
+            $media = '';
+             // Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/F11/26_VINSERVIMEI_'.$dateYesterday.'.txt', $descripcionFila);
             if (!empty($descripcionFila))
-                Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/F11/26_VINSERVIMEI_'.$dateYesterday.'.txt', $descripcionFila);
+                $media = Storage::disk('public')->put('F11/26_VINSERVIMEI_'.$dateYesterday.'.txt', $descripcionFila);
 
             DB::commit();
-            return response(['state' => 1, 'message' => "Formato 11 generado correctamente, ".count($rowsFormatOnce)." registros."]);
+            return response(['state' => 1, 'message' => "Formato 11 generado correctamente, ".count($rowsFormatOnce)." registros.", 'media' => $media]);
 
         } catch (Exception $ex)
         {
