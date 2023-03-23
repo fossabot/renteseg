@@ -26,6 +26,7 @@ public function data(){
     $data_res=array();
     foreach ($data_db as $key => $value) {
 
+        
         $fila=new stdClass(); //creamos el objeto para enviar la data
         $fila->fechaMensaje=$value->fec_hor_men;
         $fila->codigoMensaje=$value->codigo_mensaje;
