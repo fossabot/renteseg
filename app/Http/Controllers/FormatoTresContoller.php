@@ -20,6 +20,7 @@ use stdClass;
 class FormatoTresContoller extends Controller
 {
 
+    
 public function data(){
 
     $data_db=formatotres::get();
