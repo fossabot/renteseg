@@ -4,6 +4,9 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 use App\Http\Controllers\test_api;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,7 +22,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function()
 {
-    phpinfo();
+
+
+    $request=['title' => 'test'];
+    Http::withBody(
+       $request
+    )->post('https://jsonplaceholder.typicode.com/posts/');
+
+
+
+
 });
 
 Route::get('/login', function () {
