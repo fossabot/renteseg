@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Http;
+use PhpParser\Node\Stmt\Return_;
 
 class RentesegApi extends Model
 {
@@ -11,6 +13,20 @@ class RentesegApi extends Model
 
     public static function getToken()
     {
+
+
+/*         $response=Http::dd()
+        ->withHeaders([
+            'Content-Type' => 'application/x-www-form-urlencoded',
+        ])
+        ->withOptions([
+            'client_id' => 'renteseg-rest-dolphin',
+            'client_secret' => 'CSia7DJUQfMsCDgVnB3WzMPRuvaKkdgX',
+            'grant_type' => 'client_credentials',
+        ])
+        ->post('https://172.16.10.55:30701/auth/realms/renteseg/protocol/openid-connect/token');
+
+        return $response; */
         $curl = curl_init();
         curl_setopt_array($curl, array(
             CURLOPT_URL => 'https://172.16.10.55:30701/auth/realms/renteseg/protocol/openid-connect/token',
