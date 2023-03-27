@@ -15,72 +15,38 @@ class RentesegApi extends Model
     {
 
 
-/*         $response=Http::dd()
-        ->withHeaders([
-            'Content-Type' => 'application/x-www-form-urlencoded',
-        ])
+        $response=Http::asForm()
         ->withOptions([
+            'verify' => false
+        ])
+        ->post('https://172.16.10.55:30701/auth/realms/renteseg/protocol/openid-connect/token',[
             'client_id' => 'renteseg-rest-dolphin',
             'client_secret' => 'CSia7DJUQfMsCDgVnB3WzMPRuvaKkdgX',
             'grant_type' => 'client_credentials',
-        ])
-        ->post('https://172.16.10.55:30701/auth/realms/renteseg/protocol/openid-connect/token');
 
-        return $response; */
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://172.16.10.55:30701/auth/realms/renteseg/protocol/openid-connect/token',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => "grant_type=client_credentials&client_id=renteseg-rest-dolphin&client_secret=CSia7DJUQfMsCDgVnB3WzMPRuvaKkdgX",
-            CURLOPT_HTTPHEADER => array(
-                'Content-Type: application/x-www-form-urlencoded'
-            )
-        ));
+        ]);
 
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, FALSE);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
+        $token = $response->body();
+        $json_decode = ($response->ok()) ? json_decode($token)->access_token : null;
+        $httpcode = $response->status();
 
-        $token = curl_exec($curl);
-        $json_decode = ($token) ? json_decode($token)->access_token : null;
-        $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-        curl_close($curl);
-        return ['token' => $json_decode, 'httpcode' => $httpcode, "status" => !$token ? false : true];
+        return ['token' => $json_decode, 'httpcode' => $httpcode, "status" => $response->ok()];
     }
 
     public static function getSecuencia($token)
     {
-        $curl = curl_init();
 
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://172.16.10.55:30901/api/v1/sequence',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'GET',
-            CURLOPT_HTTPHEADER => array(
-                'Authorization: Bearer '.$token,
-                'Content-Type: application/json'
-            ),
-        ));
+        $response=Http::withOptions([
+            'verify' => false
+        ])
+        ->acceptJson()
+        ->withToken($token)
+        ->get('https://172.16.10.55:30901/api/v1/sequence');
 
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, FALSE);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
+        $token = $response->body();
+        $httpcode = $response->status();
 
-        $response = curl_exec($curl);
-        $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-        curl_close($curl);
-        return ['response' => $response, 'httpcode' => $httpcode];
+        return ['response' => $response->body(), 'httpcode' => $httpcode,"status" => $response->ok()];
     }
 
     public static function getEffectiveDate($token, $formato)
@@ -97,33 +63,19 @@ class RentesegApi extends Model
             "motivoSuspReact" =>$formato->motsupension_reactservicio
 
         );
-        $curl = curl_init();
 
-        curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://172.16.10.55:30901/api/v1/imei/effectivedate',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 0,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => json_encode($data_res_form_diec),
-        CURLOPT_HTTPHEADER => array(
-                'Authorization: Bearer '.$token,
-                'Content-Type: application/json'
-            ),
-        ));
 
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, FALSE);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
 
-        $response = curl_exec($curl);
-        $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $response=Http::withOptions([
+            'verify' => false
+        ])
+        ->acceptJson()
+        ->withToken($token)
+        ->post('https://172.16.10.55:30901/api/v1/imei/effectivedate',$data_res_form_diec);
 
-        curl_close($curl);
-
-        return ['response' => json_decode($response), 'httpcode' => $httpcode];
+        $token = $response->body();
+        $httpcode = $response->status();
+        return ['response' => json_decode($token), 'httpcode' => $httpcode];
     }
 
     public static function getUnblock($token, $formato)
@@ -148,82 +100,51 @@ class RentesegApi extends Model
             "tipoDocumento"=>$formato->tipo_doc_legal,
             "numeroDocumento "=>$formato->numdocumento,
         );
-        $curl = curl_init();
 
-        curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://172.16.10.55:30901/api/v1/imei/block/unblock',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_ENCODING => '',
-        CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => 0,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => json_encode($data_res_form_tres),
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: Bearer '.$token,
-            'Content-Type: application/json'
-        ),
-        ));
 
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, FALSE);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
 
-        $response = curl_exec($curl);
-        $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-        curl_close($curl);
+        $response=Http::withOptions([
+            'verify' => false
+        ])
+        ->acceptJson()
+        ->withToken($token)
+        ->post('https://172.16.10.55:30901/api/v1/imei/block/unblock',$data_res_form_tres);
 
-        return ['response' =>json_decode($response), 'httpcode' => $httpcode];
+        $token = $response->body();
+        $httpcode = $response->status();
+        return ['response' =>json_decode($token), 'httpcode' => $httpcode];
     }
 
     public static function getLine($token, $pameters=[])
     {
-        $curl = curl_init();
 
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://172.16.10.55:30901/api/v1/registration/line',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => json_encode($pameters),
-            CURLOPT_HTTPHEADER => array(
-                'Authorization: Bearer '.$token,
-                'Content-Type: application/json'
-            ),
-        ));
 
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, FALSE);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, FALSE);
+            $response=Http::withOptions([
+                'verify' => false
+            ])
+            ->acceptJson()
+            ->withToken($token)
+            ->post('https://172.16.10.55:30901/api/v1/registration/line',$pameters);
 
-        $response = curl_exec($curl);
-        $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-        curl_close($curl);
-        return ['response' => $response, 'httpcode' => $httpcode];
+            $token = $response->body();
+            $httpcode = $response->status();
+        return ['response' => $token, 'httpcode' => $httpcode];
     }
 
     public static function sendSmsApi($mobile, $content)
     {
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'http://10.1.129.205/APP_DOLPHIN_CLIENTE/sendSms.php?to='.$mobile.'&text='.$content,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'GET',
-        ));
 
-        $response = curl_exec($curl);
-        curl_close($curl);
-        return $response;
+
+        $response=Http::withOptions([
+            'verify' => false
+        ])
+        ->get('http://10.1.129.205/APP_DOLPHIN_CLIENTE/sendSms.php?to='.$mobile.'&text='.$content);
+
+        $token = $response->body();
+        $httpcode = $response->status();
+
+        return $token;
     }
 
     /***
@@ -233,7 +154,7 @@ class RentesegApi extends Model
      */
     public static function disableEstatusService($imsi)
     {
-        $curl = curl_init();
+/*         $curl = curl_init();
         curl_setopt_array($curl, array(
             CURLOPT_URL => 'http://10.1.129.96/api/desactivarEstadoServicio',
             CURLOPT_RETURNTRANSFER => true,
@@ -251,6 +172,18 @@ class RentesegApi extends Model
 
         $response = curl_exec($curl);
         curl_close($curl);
+ */
+
+        $res=Http::withOptions([
+            'verify' => false
+        ])
+        ->acceptJson()
+        ->post('http://10.1.129.96/api/desactivarEstadoServicio',[
+            ['vp_imsi'=> $imsi]
+        ]);
+
+        $response = $res->body();
+        $httpcode = $res->status();
         return ($response) ? $response : 0;
     }
 
@@ -261,7 +194,7 @@ class RentesegApi extends Model
      */
     public static function enableEstatusService($imsi)
     {
-        $curl = curl_init();
+   /*      $curl = curl_init();
         curl_setopt_array($curl, array(
             CURLOPT_URL => 'http://10.1.129.96/api/activarEstadoServicio',
             CURLOPT_RETURNTRANSFER => true,
@@ -278,7 +211,17 @@ class RentesegApi extends Model
         ));
 
         $response = curl_exec($curl);
-        curl_close($curl);
+        curl_close($curl); */
+        $res=Http::withOptions([
+            'verify' => false
+        ])
+        ->acceptJson()
+        ->post('http://10.1.129.96/api/activarEstadoServicio',[
+            ['vp_imsi'=> $imsi]
+        ]);
+
+        $response = $res->body();
+        $httpcode = $res->status();
         return ($response) ? $response : 0;
     }
 
@@ -287,7 +230,7 @@ class RentesegApi extends Model
      */
     public static function generateFtpOperator($imei, $action)
     {
-        $curl = curl_init();
+ /*        $curl = curl_init();
         curl_setopt_array($curl, array(
             CURLOPT_URL => 'http://10.1.129.96/api/generar/sftp/'.$imei.'/'.$action,
             CURLOPT_RETURNTRANSFER => true,
@@ -304,7 +247,15 @@ class RentesegApi extends Model
         ));
 
         $response = curl_exec($curl);
-        curl_close($curl);
+        curl_close($curl); */
+
+        $res=Http::withOptions([
+            'verify' => false
+        ])
+        ->get('http://10.1.129.96/api/generar/sftp/'.$imei.'/'.$action);
+
+        $response = $res->body();
+        $httpcode = $res->status();
         return ($response) ? $response : 0;
     }
 }
