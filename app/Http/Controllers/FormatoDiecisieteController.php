@@ -163,7 +163,7 @@ class FormatoDiecisieteController extends Controller
                     $texto_sms_update = $texto11;
                 }
 
-                $responseSms = RentesegApi::sendSmsApi($request['numServicio'], $textDecode);
+                $responseSms = RentesegApi::sendSmsApi($request['numServicio'], $texto_sms_update);
                 if ($responseSms == 0)
                 {
                     $message = 'Se producto un error al enviar SMS al abonado.';
