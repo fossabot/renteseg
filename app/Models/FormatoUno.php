@@ -50,6 +50,7 @@ class FormatoUno extends Model
         'subsana'
     ];
 
+    
     public static function getLastImeiWithView($fecha)
     {
         $query = "select
