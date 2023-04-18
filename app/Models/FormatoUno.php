@@ -14,6 +14,7 @@ class FormatoUno extends Model
     protected $primaryKey = null;
     public $incrementing = false;
     public $timestamps = false;
+    
     protected $fillable = [
         'num_fila',
         'cambio_num',
@@ -50,7 +51,7 @@ class FormatoUno extends Model
         'subsana'
     ];
 
-    
+
     public static function getLastImeiWithView($fecha)
     {
         $query = "select
