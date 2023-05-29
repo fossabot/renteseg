@@ -178,9 +178,7 @@ class RentesegApi extends Model
             'verify' => false
         ])
         ->acceptJson()
-        ->post('http://10.1.129.96/api/desactivarEstadoServicio',[
-            ['vp_imsi'=> $imsi]
-        ]);
+        ->post('http://10.1.129.96/api/desactivarEstadoServicio',['vp_imsi'=> $imsi]);
 
         $response = $res->body();
         $httpcode = $res->status();
@@ -216,9 +214,7 @@ class RentesegApi extends Model
             'verify' => false
         ])
         ->acceptJson()
-        ->post('http://10.1.129.96/api/activarEstadoServicio',[
-            ['vp_imsi'=> $imsi]
-        ]);
+        ->post('http://10.1.129.96/api/activarEstadoServicio',['vp_imsi'=> $imsi]);
 
         $response = $res->body();
         $httpcode = $res->status();

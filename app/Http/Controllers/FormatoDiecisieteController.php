@@ -86,7 +86,7 @@ class FormatoDiecisieteController extends Controller
                 }
 
                 $action = 'B';
-                if (intval($request['accion']) == 12) # Desbloqueo
+                /* if (intval($request['accion']) == 12) # Desbloqueo
                 {
                     $action = "D";
                     $rowBuscarPorMovil->id_motivo = 3;
@@ -99,7 +99,7 @@ class FormatoDiecisieteController extends Controller
                     $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi']));
                     $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE BLOQUEO A ".$request['numServicio'],
                         "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
-                }
+                } */
 
                 // if (intval($objAthonet->code) == 0)
                 //     throw new Exception('Se producto un error al bloquear en ATHONET: '.$objAthonet->code);
@@ -107,11 +107,11 @@ class FormatoDiecisieteController extends Controller
                 $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei'], $action); #4
                 // if (!$responseFtpOperator)
                 //     throw new Exception('Se producto un error al enviar el FTP.');
-
-                if ($rowBuscarPorMovil and $objAthonet->code == 1) # Guardar en SIG
+                $objAthonet=1;
+                if ($rowBuscarPorMovil and $objAthonet == 1) # Guardar en SIG
                 {
-                    FormatoDiecisiete::updateDesactivarEstadoAbonado($rowBuscarPorMovil->id_abonado, ($action == "B") ? 2 : 1);
-                    FormatoDiecisiete::updateEstadoSim($request['imsi'], ($action == "B") ? 2 : 1);
+                    /* FormatoDiecisiete::updateDesactivarEstadoAbonado($rowBuscarPorMovil->id_abonado, ($action == "B") ? 2 : 1);
+                    FormatoDiecisiete::updateEstadoSim($request['imsi'], ($action == "B") ? 2 : 1); */
 
                     $rowBuscarPorMovil->telefono_reporta = NULL;
                     $rowBuscarPorMovil->codigo_reporte = NULL;
@@ -163,7 +163,7 @@ class FormatoDiecisieteController extends Controller
                     $texto_sms_update = $texto11;
                 }
 
-                $responseSms = RentesegApi::sendSmsApi($request['numServicio'], $textDecode);
+                $responseSms = RentesegApi::sendSmsApi($request['numServicio'], $texto_sms_update);
                 if ($responseSms == 0)
                 {
                     $message = 'Se producto un error al enviar SMS al abonado.';
