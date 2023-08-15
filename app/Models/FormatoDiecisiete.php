@@ -16,7 +16,7 @@ class FormatoDiecisiete extends Model
 
     public static function buscarPorMovil($mobile)
     {
-        $query = "select 2 AS id_motivo, 2 AS id_fuente, 4 AS id_medio, a.id_abonado, tdi.descripcion, c2.num_doc, c2.razon_social,
+        $query = "select 2 AS id_motivo, 3 AS id_fuente, 4 AS id_medio, a.id_abonado, tdi.descripcion, c2.num_doc, c2.razon_social,
                   c2.nombre_comercial, c2.nombres, c2.ape_paterno, c2.ape_materno, c2.id_documento, c2.num_doc AS nro_documento, c2.correo_electronico1 AS email
                   from omv.sim_msisdn sa
                   left join omv.sim s on s.id_sim = sa.id_sim
