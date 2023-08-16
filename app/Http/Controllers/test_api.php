@@ -29,7 +29,7 @@ class test_api extends Controller
     public function getLine( Request $request){
         $token=RentesegApi::getToken();
         /* dd($request); */
-        $a=testrenteseg::getEffectiveDate($token["token"],$request->all());
+        $a=testrenteseg::getLine($token["token"],$request->all());
         dd($a);
     }
 
