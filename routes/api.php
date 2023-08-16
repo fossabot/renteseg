@@ -92,7 +92,7 @@ Route::post('/imei/effectivedate',[TestBloqueoController::class,'effectivedate']
 Route::post('/rentesegGetToken', [RentesegApiController::class, 'getToken']);
 Route::get('/rentesegGetSequence', [RentesegApiController::class, 'rentesegSecuencia']);
 Route::post('/rentesegGetEffectiveDate', [test_api::class, 'getEffectiveDate']);
-Route::post('/rentesegGetUnblock', [test_api::class, 'blockunblok']);
+Route::post('/rentesegGetBlockUnblock', [test_api::class, 'blockunblok']);
 Route::post('/rentesegGetLine', [test_api::class, 'getLine']);
 
 Route::post('test_controller',[test_api::class,'test']);
