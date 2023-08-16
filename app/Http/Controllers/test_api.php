@@ -13,9 +13,24 @@ use Psy\Util\Json;
 class test_api extends Controller
 {
     public function blockunblok( Request $request){
-        $token=Json::encode(RentesegApi::getToken());
-        dd($token);
-        $a=testrenteseg::unblockbloc($token,$request);
-
+        $token=RentesegApi::getToken();
+        /* dd($request); */
+        $a=testrenteseg::unblockbloc($token["token"],$request->all());
+        dd($a);
     }
+
+    public function getEffectiveDate( Request $request){
+        $token=RentesegApi::getToken();
+        /* dd($request); */
+        $a=testrenteseg::getEffectiveDate($token["token"],$request->all());
+        dd($a);
+    }
+
+    public function getLine( Request $request){
+        $token=RentesegApi::getToken();
+        /* dd($request); */
+        $a=testrenteseg::getEffectiveDate($token["token"],$request->all());
+        dd($a);
+    }
+
 }

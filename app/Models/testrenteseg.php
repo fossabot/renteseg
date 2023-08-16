@@ -23,4 +23,35 @@ class testrenteseg extends Model
         $httpcode = $response->status();
         return ['response' =>json_decode($token), 'httpcode' => $httpcode];
     }
+
+    public static function getEffectiveDate($token, $request)
+    {
+
+        $response=Http::withOptions([
+            'verify' => false
+        ])
+        ->acceptJson()
+        ->withToken($token)
+        ->post('https://172.16.10.55:30901/api/v1/imei/effectivedate',$request);
+
+        $token = $response->body();
+        $httpcode = $response->status();
+        return ['response' => json_decode($token), 'httpcode' => $httpcode];
+    }
+
+    public static function getLine($token, $pameters)
+    {
+
+
+            $response=Http::withOptions([
+                'verify' => false
+            ])
+            ->acceptJson()
+            ->withToken($token)
+            ->post('https://172.16.10.55:30901/api/v1/registration/line',$pameters);
+
+            $token = $response->body();
+            $httpcode = $response->status();
+        return ['response' => $token, 'httpcode' => $httpcode];
+    }
 }
