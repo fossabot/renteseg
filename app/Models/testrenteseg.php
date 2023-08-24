@@ -52,6 +52,6 @@ class testrenteseg extends Model
 
             $token = $response->body();
             $httpcode = $response->status();
-        return ['response' => $token, 'httpcode' => $httpcode];
+        return ['response' => json_decode($token), 'httpcode' => $httpcode];
     }
 }
