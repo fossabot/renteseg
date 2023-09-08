@@ -3,6 +3,7 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+use App\Http\Controllers\CrearHashController;
 use App\Http\Controllers\test_api;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
@@ -54,3 +55,9 @@ Route::get('/v2/imei/authorization/report/user', function()
 {
     return json_encode(['status', 'message' => 'hola mundo']);
 });
+
+
+
+Route::get('/crear/key',[CrearHashController::class,'crear']);
+
+Route::get('/crear/hash',[CrearHashController::class,'hash_sig']);
