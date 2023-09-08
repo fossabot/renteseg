@@ -44,11 +44,11 @@ class CrearHashController extends Controller
         $base64Signature = base64_encode($signature);
 
         // Guardar la firma en un archivo o transmitirla según tus necesidades
-        file_put_contents(storage_path('app/public/hash.sign'), $base64Signature);
+        file_put_contents(storage_path('app/public/26_VINSERVIMEI_20230810.sign'), $base64Signature);
 
         // Liberar los recursos
         openssl_free_key($privateKey);
 
-        echo "Firma generada y guardada en 'signature.sign'.";
+        echo "Firma generada y guardada en '26_VINSERVIMEI_20230810.sign'.";
 }
 }
