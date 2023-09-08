@@ -19,7 +19,7 @@ class CrearHashController extends Controller
         // Ruta donde guardar la clave privada
         $privateKeyPath = storage_path('app/public/dolphin_key.pem');
         $publicKeyPath = storage_path('app/public/dolphin_key_pub.pem');
-        $archivo_genear=storage_path('app/public/26_VINSERVIMEI_20230810.TXT');
+        $archivo_genear=storage_path('app/public/26_VINSERVIMEI_20230908.TXT');
         // Guardar la clave privada en un archivo PEM
         file_put_contents($privateKeyPath, $privateKey['privatekey']);
         file_put_contents($publicKeyPath, $privateKey['publickey']);
@@ -28,7 +28,7 @@ class CrearHashController extends Controller
         return "Clave privada generada y guardada en 'dolphin_key.pem'.";
     }
     public function hash_sig(){
-        $a=Storage::get('public/26_VINSERVIMEI_20230810.TXT');
+        $a=Storage::get('public/26_VINSERVIMEI_20230908.TXT');
         /* dd($a); */
         // Datos que deseas firmar
         $dataToSign = Storage::get('public/.gitignore');
@@ -44,11 +44,11 @@ class CrearHashController extends Controller
         $base64Signature = base64_encode($signature);
 
         // Guardar la firma en un archivo o transmitirla según tus necesidades
-        file_put_contents(storage_path('app/public/26_VINSERVIMEI_20230810.sign'), $base64Signature);
+        file_put_contents(storage_path('app/public/26_VINSERVIMEI_20230908.sign'), $base64Signature);
 
         // Liberar los recursos
         openssl_free_key($privateKey);
 
-        echo "Firma generada y guardada en '26_VINSERVIMEI_20230810.sign'.";
+        echo "Firma generada y guardada en '26_VINSERVIMEI_20230908.sign'.";
 }
 }
