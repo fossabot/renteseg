@@ -76,5 +76,8 @@ class CrearHashController extends Controller
         } else {
             echo "Error al verificar la firma.";
         }
+
+
+
     }
 }
