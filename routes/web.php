@@ -61,3 +61,5 @@ Route::get('/v2/imei/authorization/report/user', function()
 Route::get('/crear/key',[CrearHashController::class,'crear']);
 
 Route::get('/crear/hash',[CrearHashController::class,'hash_sig']);
+
+Route::get('/des/hash',[CrearHashController::class,'hash_sig_des']);
