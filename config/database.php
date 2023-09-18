@@ -78,6 +78,7 @@ return [
             'sslmode' => 'prefer',
         ],
 
+        //logslravel
         'pgsql_telescope' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),
