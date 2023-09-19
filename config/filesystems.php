@@ -65,6 +65,13 @@ return [
             'port' => env('SFTP_PORT', 22),
             'username' => env('SFTP_USERNAME','demo'),
             'password' => env('SFTP_PASSWORD','password'),
+        ],
+        'sftp_ren' => [
+            'driver' => 'sftp',
+            'host' => env('SFTP_HOST_REN','test.rebex.net'),
+            'port' => env('SFTP_PORT_REN', 22),
+            'username' => env('SFTP_USERNAME_REN','demo'),
+            'password' => env('SFTP_PASSWORD_REN','password'),
         ]
     ],
 

@@ -4,6 +4,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 use App\Http\Controllers\CrearHashController;
+use App\Http\Controllers\SftpRentesegController;
 use App\Http\Controllers\test_api;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
@@ -57,9 +58,12 @@ Route::get('/v2/imei/authorization/report/user', function()
 });
 
 
-
-Route::get('/crear/key',[CrearHashController::class,'crear']);
+//esta ruta no se debe descomentar por que crearia nuevas claves publicas y privdas y se perderia la validacion de renteseg
+/* Route::get('/crear/key',[CrearHashController::class,'crear']); */
 
 Route::get('/crear/hash',[CrearHashController::class,'hash_sig']);
 
 Route::get('/des/hash',[CrearHashController::class,'hash_sig_des']);
+
+
+Route::get('/sftp/renteseg',[SftpRentesegController::class,'index']);

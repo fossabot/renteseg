@@ -13,12 +13,13 @@ class CrearHashController extends Controller
         $rsa = new RSA();
         /* dd($rsa); */
         // Generar una clave privada RSA de 2048 bits
+        $rsa->setHash('sha256');
         $privateKey = $rsa->createKey(2048);
        /*  $privkey=
         dd($privateKey); */
         // Ruta donde guardar la clave privada
-        $privateKeyPath = storage_path('app/public/dolphin_key.key');
-        $publicKeyPath = storage_path('app/public/dolphin_key_pub.pub');
+        $privateKeyPath = storage_path('app/public/dolphin_key_0.key');
+        $publicKeyPath = storage_path('app/public/dolphin_key_pub_0.pub');
         $archivo_genear=storage_path('app/public/26_VINSERVIMEI_20230908.TXT');
         // Guardar la clave privada en un archivo PEM
         file_put_contents($privateKeyPath, $privateKey['privatekey']);
@@ -42,7 +43,7 @@ class CrearHashController extends Controller
         //(datos a firmar,valor donde se guadara la llamada de exito,clave en formato pen,algoritmo de firma)
         openssl_sign($dataToSign, $signature, $privateKey, OPENSSL_ALGO_SHA256);
         // Base64 codificar la firma para almacenarla o transmitirla
- /*        $base64Signature = base64_encode($signature); */
+        /*  $base64Signature = base64_encode($signature); */
         /* dd($signature); */
 
         // Guardar la firma en un archivo o transmitirla según tus necesidades
@@ -54,21 +55,22 @@ class CrearHashController extends Controller
         echo "Firma generada y guardada en '26_VINSERVIMEI_20230912.sign'.";
     }
     public function hash_sig_des(){
-        // Ruta al archivo .sign
-        $archivoSign = Storage::get('public/26_VINSERVIMEI_20230912.sign');
+        // Ruta al archivo .
+        //dd(Storage::disk('public')->allFiles());
+        $archivoSign = Storage::disk('public')->get('101/26_VINSERVIMEI_20230914.sign');
 
         // Ruta al archivo original
-        $archivoOriginal = Storage::get('public/26_VINSERVIMEI_20230912.TXT');
+        $archivoOriginal = Storage::disk('public')->get('101/26_VINSERVIMEI_20230914.TXT');
 
         // Contenido del archivo original
-        $contenidoOriginal = Storage::get('public/26_VINSERVIMEI_20230912.TXT');;
+        $contenidoOriginal = Storage::disk('public')->get('101/26_VINSERVIMEI_20230914.TXT');
 
         // Clave pública del remitente (en formato PEM)
-        $clavePublica = Storage::disk('public')->get('dolphin_key_pub.pub');
+        $clavePublica = Storage::disk('public')->get('101/dolphin_key_pub.pub');
         /* dd($archivoSign); */
         // Verificar la firma
         $verificado = openssl_verify($contenidoOriginal, $archivoSign, $clavePublica, OPENSSL_ALGO_SHA256);
-
+        dd($verificado);
         if ($verificado === 1) {
             echo "La firma es válida. El archivo no ha sido alterado y proviene del remitente correcto.";
         } elseif ($verificado === 0) {
@@ -76,8 +78,5 @@ class CrearHashController extends Controller
         } else {
             echo "Error al verificar la firma.";
         }
-
-
-
     }
 }
