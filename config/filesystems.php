@@ -72,6 +72,7 @@ return [
             'port' => env('SFTP_PORT_REN', 22),
             'username' => env('SFTP_USERNAME_REN','demo'),
             'password' => env('SFTP_PASSWORD_REN','password'),
+            'root' => '/'
         ]
     ],
 
