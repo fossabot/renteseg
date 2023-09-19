@@ -29,48 +29,60 @@ class CrearHashController extends Controller
         return "Clave privada generada y guardada en 'dolphin_key.pem'.";
     }
     public function hash_sig(){
-        $a=Storage::get('public/26_VINSERVIMEI_20230912.TXT');
+        /* $a=Storage::get('public/26_VINSERVIMEI_20230912.TXT');
         $b=Storage::disk('public')->get('dolphin_key.key');
-        $c=Storage::disk('public')->get('dolphin_key_pub.pub');
-       /*  dd($b,$c); */
-        // Datos que deseas firmar
-        $dataToSign = Storage::get('public/26_VINSERVIMEI_20230912.TXT');
-        // Cargar la clave privada desde un archivo PEM privada
-        $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('dolphin_key.key'));
+        $c=Storage::disk('public')->get('dolphin_key_pub.pub'); */
 
-       /*  dd($privateKey); */
-        // Firmar los datos utilizando la clave privada
-        //(datos a firmar,valor donde se guadara la llamada de exito,clave en formato pen,algoritmo de firma)
-        openssl_sign($dataToSign, $signature, $privateKey, OPENSSL_ALGO_SHA256);
-        // Base64 codificar la firma para almacenarla o transmitirla
-        /*  $base64Signature = base64_encode($signature); */
-        /* dd($signature); */
+        $txt=Storage::disk('public')->allFiles('/101/pruebasrenteseg');
 
-        // Guardar la firma en un archivo o transmitirla según tus necesidades
-        file_put_contents(storage_path('app/public/26_VINSERVIMEI_20230912.sign'), $signature);
+         // Cargar la clave privada desde un archivo PEM privada
+         $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('101/dolphin_key.key'));
 
-        // Liberar los recursos
-        openssl_free_key($privateKey);
+        foreach ($txt as $key => $value) {
+            if (strpos($value, '.TXT') !== false) {
+                $separ=explode('/',$value);
+                $cantida=count($separ)-1;
+                $sep=explode('.',$separ[$cantida]);
+                $dataToSign=Storage::disk('public')->get($value);
+               /*  dd($sep[0]); */
+                /*  dd($privateKey); */
+                 // Firmar los datos utilizando la clave privada
+                 //(datos a firmar,valor donde se guadara la llamada de exito,clave en formato pen,algoritmo de firma)
+                 openssl_sign($dataToSign, $signature, $privateKey, OPENSSL_ALGO_SHA256);
+                 // Base64 codificar la firma para almacenarla o transmitirla
+                 /*  $base64Signature = base64_encode($signature); */
+                 /* dd($signature); */
 
-        echo "Firma generada y guardada en '26_VINSERVIMEI_20230912.sign'.";
+                 // Guardar la firma en un archivo o transmitirla según tus necesidades
+                 file_put_contents(storage_path('app/public/101/pruebasrenteseg/'.$sep[0].'.sign'), $signature);
+
+                 // Liberar los recursos
+                 openssl_free_key($privateKey);
+
+                 echo "Firma generada y guardada en '".$sep[0].".sign'.";
+            }
+
+        }
+
+
     }
     public function hash_sig_des(){
         // Ruta al archivo .
         //dd(Storage::disk('public')->allFiles());
-        $archivoSign = Storage::disk('public')->get('101/26_VINSERVIMEI_20230914.sign');
+        $archivoSign = Storage::disk('public')->get('101/pruebasrenteseg/26_RA_20230920.sign');
 
         // Ruta al archivo original
-        $archivoOriginal = Storage::disk('public')->get('101/26_VINSERVIMEI_20230914.TXT');
+        $archivoOriginal = Storage::disk('public')->get('101/pruebasrenteseg/26_RA_20230920.TXT');
 
         // Contenido del archivo original
-        $contenidoOriginal = Storage::disk('public')->get('101/26_VINSERVIMEI_20230914.TXT');
+        $contenidoOriginal = Storage::disk('public')->get('101/pruebasrenteseg/26_RA_20230920.TXT');
 
         // Clave pública del remitente (en formato PEM)
         $clavePublica = Storage::disk('public')->get('101/dolphin_key_pub.pub');
         /* dd($archivoSign); */
         // Verificar la firma
         $verificado = openssl_verify($contenidoOriginal, $archivoSign, $clavePublica, OPENSSL_ALGO_SHA256);
-        dd($verificado);
+        /* dd($verificado); */
         if ($verificado === 1) {
             echo "La firma es válida. El archivo no ha sido alterado y proviene del remitente correcto.";
         } elseif ($verificado === 0) {

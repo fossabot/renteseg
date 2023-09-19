@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 class SftpRentesegController extends Controller
 {
     public function index()  {
-        $content=Storage::disk('sftp_ren')->allFiles('/');
+        $content=Storage::disk('sftp_ren')->allFiles('/26');
         dd($content);
     }
 }
