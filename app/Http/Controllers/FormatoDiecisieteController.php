@@ -329,6 +329,6 @@ class FormatoDiecisieteController extends Controller
             'type_subject' => $subject,
             'message' => $body
         ];
-        Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+        Mail::to(['danzt159_ag@hotmail.com', 'danzt159vdga9@gmail.com'])->send(new FormatoEmailRenteseg($datos));
     }
 }
