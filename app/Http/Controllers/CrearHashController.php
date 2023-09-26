@@ -18,9 +18,9 @@ class CrearHashController extends Controller
        /*  $privkey=
         dd($privateKey); */
         // Ruta donde guardar la clave privada
-        $privateKeyPath = storage_path('app/public/dolphin_key_0.key');
-        $publicKeyPath = storage_path('app/public/dolphin_key_pub_0.pub');
-        $archivo_genear=storage_path('app/public/26_VINSERVIMEI_20230908.TXT');
+        $privateKeyPath = storage_path('app/public/produccion/dolphin_key_prod.key');
+        $publicKeyPath = storage_path('app/public/produccion/dolphin_key_pub_prod.pub');
+        $archivo_genear=storage_path('app/public/produccion/26_VINSERVIMEI_20230908.TXT');
         // Guardar la clave privada en un archivo PEM
         file_put_contents($privateKeyPath, $privateKey['privatekey']);
         file_put_contents($publicKeyPath, $privateKey['publickey']);

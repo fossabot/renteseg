@@ -64,11 +64,11 @@ Route::post('/imei/authorization/report/user', function()
 
 Route::post('/imei/authorization/report', function()
 {
-    return json_encode([
+    return response()->json([
         "fechaMensaje" => "20221027101251",
         "codigoMensaje" => "102",
         "idProceso" => "8784884848"
-    ]);
+    ],200);
 })->middleware('cliente');
 
 #Formato 17
