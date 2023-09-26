@@ -72,7 +72,7 @@ Route::post('/imei/authorization/report', function()
 })->middleware('cliente');
 
 #Formato 17
-Route::post('/daily/validation', [FormatoDiecisieteController::class, 'create']);
+Route::post('/daily/validation', [FormatoDiecisieteController::class, 'create'])->middleware('cliente');
 
 // FIN APIS A SER CONSULTADAS POR RENTESEG //
 
