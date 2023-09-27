@@ -26,7 +26,12 @@ class RentesegApiController extends Controller
 
     public function rentesegSecuencia()
     {
-        $token = RentesegApi::getToken([]);
+        $token = RentesegApi::getToken();
+        echo Json::encode(RentesegApi::getSecuencia($token['token']));
+    }
+    public function rentesegSecuenciatest()
+    {
+        $token = RentesegApi::getToken();
         echo Json::encode(RentesegApi::getSecuencia($token['token']));
     }
 
