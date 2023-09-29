@@ -42,7 +42,7 @@ Route::get('/auth/realms/renteseg/protocol/openid-connect/token', function()
 
 Route::post('/imei/authorization/report/user', function()
 {
-    return json_encode([
+    return response()->json([
             'fechaMensaje' => '20221027101251',
             'codigoMensaje' => '101',
             "idProceso" => "545488841484",
