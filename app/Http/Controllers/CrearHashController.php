@@ -36,7 +36,7 @@ class CrearHashController extends Controller
         $txt=Storage::disk('public')->allFiles($fecha);
 
          // Cargar la clave privada desde un archivo PEM privada
-         $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('101/dolphin_key.key'));
+         $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('produccion/dolphin_key_prod.key'));
 
         foreach ($txt as $key => $value) {
             if (strpos($value, '.TXT') !== false) {
