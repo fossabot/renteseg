@@ -30,7 +30,7 @@ class FormatoUnoController extends Controller
 
             DB::beginTransaction();
             $i = 0;
-            $date = Carbon::parse(date('Ymd'));
+            // $date = Carbon::parse(date('Ymd'));
             // $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday = $request['fecha'];
             $listViewImei = FormatoUno::getLastImeiWithView($dateYesterday);
@@ -353,6 +353,7 @@ class FormatoUnoController extends Controller
                 ]);
             }
 
+            $dateYesterday = '20230922';
             # Leer los datos almacenados en renteseg
             $descripcionFila = "";
             $rowsFormatOne = FormatoUno::where([['subsana', '=', 'N'], ['fecha_declarado', '=', $dateYesterday]])->get();
@@ -389,13 +390,41 @@ class FormatoUnoController extends Controller
                 $fecDeclaracionJurada = $row->fec_declaracion_jurada;
                 $fecActualizacion = $row->fec_actualizacion;
                 $imeiLuhn = $row->imei_luhn;
+                $numServicioAnterior = $row->num_servicio_anterior;
+                $codigoSubsanacion = $row->codigo_subsanacion;
 
-                $descripcionFila .= $fila.'|'.$cambioNum.'|'.$numServicioTelf.'|'.$titularServicio."|".$tipoAbonado."|".
-                                    $nombresAbonado."|".$apePaternoAbonado."|".$apeMaternoAbonado."|".$razonSocial."|".$tipoDocLegal."|".
-                                    $numDocumento."|".$nomRepresentante."|".$apepaternoRepresentante."|".$apematernoRepresentante."|".
-                                    $tipoDocuRepresentante."|".$numDocuLegalRepresentante."|".$nacionalidadAbonado."|".$imsi."|".$tipoContratacion."|".
-                                    $modalidadContrato."|".$fecHoraActivacion."|".$estadoServicio."|".$motivoSuspension."|".$motivo_BajaServ."|".$vinculacionServicio.
-                                    $imei."|".$fecHoraVinculacion."|".$origenEquipoTerminal."|".$fecDeclaracionJurada."|".$fecActualizacion;
+                $descripcionFila .= $fila.'|'.
+                                    $cambioNum.'|'.
+                                    $numServicioTelf.'|'.
+                                    $titularServicio."|".
+                                    $tipoAbonado."|".
+                                    $nombresAbonado."|".
+                                    $apePaternoAbonado."|".
+                                    $apeMaternoAbonado."|".
+                                    $razonSocial."|".
+                                    $tipoDocLegal."|".
+                                    $numDocumento."|".
+                                    $nomRepresentante."|".
+                                    $apepaternoRepresentante."|".
+                                    $apematernoRepresentante."|".
+                                    $tipoDocuRepresentante."|".
+                                    $numDocuLegalRepresentante."|".
+                                    $nacionalidadAbonado."|".
+                                    $imsi."|".
+                                    $tipoContratacion."|".
+                                    $modalidadContrato."|".
+                                    $fecHoraActivacion."|". //21
+                                    $estadoServicio."|". //22
+                                    $motivoSuspension."|". //23
+                                    $motivo_BajaServ."|". //24
+                                    $vinculacionServicio."|". //25
+                                    $imeiLuhn."|". //26
+                                    $fecHoraVinculacion."|". //27
+                                    $origenEquipoTerminal."|". //28
+                                    $fecDeclaracionJurada."|". // 29
+                                    $fecActualizacion."|".
+                                    $numServicioAnterior."|".
+                                    $codigoSubsanacion; //30
 
                 if ($key < count($rowsFormatOne)-1)
                     $descripcionFila .= "\n";
@@ -403,8 +432,9 @@ class FormatoUnoController extends Controller
 
             $media = '';
             // $media = Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/RA/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
-            if (!empty($descripcionFila))
-                $media = Storage::disk('public')->put('F1/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
+            // if (!empty($descripcionFila)){}
+            $fileName = 'F1/26_RA_'.$dateYesterday.'.TXT';
+            $media = Storage::disk('public')->put($fileName, $descripcionFila);
 
             # Enviar correo
             $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO RA" : "FORMATO RA GENERADO CORRECTAMENTE";
@@ -413,7 +443,7 @@ class FormatoUnoController extends Controller
                 'type_subject' => $asuntoMail,
                 'message' => $bodyMail
             ];
-            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['cesar.valdivia@dolphin.pe', 'sigilvilcaj@gmail.com'])->send(new FormatoEmailRenteseg($datos));
             DB::commit();
             return response(['state' => 1 , 'message' => "Formato RA generado correctamente, ".count($rowsFormatOne)." registros.","errors" => implode('</br> ', $errors), 'media' => $media]);
 

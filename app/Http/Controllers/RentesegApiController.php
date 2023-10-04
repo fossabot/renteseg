@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\RentesegApi;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Psy\Util\Json;
 
@@ -181,14 +184,165 @@ class RentesegApiController extends Controller
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    public function createformato511($date='20230922')
     {
-        //
+        $datos = DB::table("renteseg.imei_duplicado_clonado_fase3_renteseg")->select('*')->orderBy("num_fila", 'ASC')->get();
+        $descripcionFila = "";
+
+        foreach ($datos as $key => $rowFormatOnce)
+        {
+            $fila = $rowFormatOnce->num_fila;
+            $imei = $rowFormatOnce->imei;
+            $modalidad = $rowFormatOnce->modalidad;
+            $num_servicio = $rowFormatOnce->num_ser_movil;
+            $imsi = $rowFormatOnce->imsi;
+            $cod_subsanacion = $rowFormatOnce->cod_subsanacion;
+            $subsana = $rowFormatOnce->subsana;
+            $imei_luhn = $rowFormatOnce->imei_luhn;
+
+            $descripcionFila .= "$fila|$imei_luhn|$modalidad|$num_servicio|$imsi|$cod_subsanacion";
+            if ($key < count($datos) - 1)
+                $descripcionFila .= "\n";
+        }
+
+        // if (!empty($descripcionFila))
+        $fileName = '5-11/26_IMEI_CLONADOS_'.$date.'.TXT';
+        Storage::disk('public')->put($fileName, $descripcionFila);
+        echo 'createformato511';
     }
+
+    public function createformato7a($date='20230922')
+    {
+        $datos = DB::table("renteseg.formato7a_fase3_renteseg")->select('*')->orderBy("num_fila", 'ASC')->get();
+        $descripcionFila = "";
+
+        foreach ($datos as $key => $rowFormatOnce)
+        {
+            $fila = $rowFormatOnce->num_fila;
+            $fecha_hora_retiro = $rowFormatOnce->fecha_hora_retiro;
+            $pais_origen_retirado = $rowFormatOnce->pais_origen_retirado;
+            $consecionario = $rowFormatOnce->consecionario;
+            $codigo_subsanacion = $rowFormatOnce->codigo_subsanacion;
+            $subsana = $rowFormatOnce->subsana;
+            $imei_luhn = $rowFormatOnce->imei_luhn;
+
+            $descripcionFila .= "$fila|$imei_luhn|$fecha_hora_retiro|$pais_origen_retirado|$consecionario|$codigo_subsanacion";
+            if ($key < count($datos) - 1)
+                $descripcionFila .= "\n";
+        }
+
+        // if (!empty($descripcionFila))
+        $fileName = 'F7A/26_RETIRADOS_SPI_'.$date.'.TXT';
+        Storage::disk('public')->put($fileName, $descripcionFila);
+        echo '26_RETIRADOS_SPI_';
+    }
+
+    public function createformat8($date='202309')
+    {
+        $datos = DB::table("renteseg.formato8_fase3_renteseg")->select('*')->orderBy("num_fila", 'ASC')->get();
+        $descripcionFila = "";
+
+        foreach ($datos as $key => $rowFormatOnce)
+        {
+            $fila = $rowFormatOnce->num_fila;
+            // $imei = $rowFormatOnce->imei;
+            $motivo_reporte = $rowFormatOnce->motivo_reporte;
+            $codigo_subsanacion = $rowFormatOnce->codigo_subsanacion;
+            $subsana = $rowFormatOnce->subsana;
+            $imei_luhn = $rowFormatOnce->imei_luhn;
+
+            $descripcionFila .= "$fila|$imei_luhn|$motivo_reporte|$codigo_subsanacion";
+            if ($key < count($datos) - 1)
+                $descripcionFila .= "\n";
+        }
+
+        // if (!empty($descripcionFila))
+        $fileName = 'F8/26_INOPEN_'.$date.'.TXT';
+        Storage::disk('public')->put($fileName, $descripcionFila);
+        echo '26_INOPEN_';
+    }
+
+    public function createformat12($date='20230922')
+    {
+        $datos = DB::table("renteseg.formato12_fase3_renteseg")->select('*')->orderBy("num_fila", 'ASC')->get();
+        $descripcionFila = "";
+
+        foreach ($datos as $key => $rowFormatOnce)
+        {
+            $fila = $rowFormatOnce->num_fila;
+            // $imei = $rowFormatOnce->imei;
+            $imei_luhn = $rowFormatOnce->imei_luhn;
+            $uso_equipo = $rowFormatOnce->uso_equipo;
+            $codigo_subsanacion = $rowFormatOnce->codigo_subsanacion;
+            $subsana = $rowFormatOnce->subsana;
+
+            $descripcionFila .= "$fila|$imei_luhn|$uso_equipo|$codigo_subsanacion";
+            if ($key < count($datos) - 1)
+                $descripcionFila .= "\n";
+        }
+
+        // if (!empty($descripcionFila)){}
+        $fileName = 'F12/26_EQSERV_'.$date.'_SUB.TXT';
+        Storage::disk('public')->put($fileName, $descripcionFila);
+
+        echo '26_EQSERV_';
+    }
+
+    public function createformatListaExcepciones($date='20230922')
+    {
+        $datos = DB::table("renteseg.lista_exepciones_fase3_renteseg")->select('*')->where('fecha_declara','=',$date)
+                ->orderBy("num_fila", 'ASC')->get();
+        $descripcionFila = "";
+
+        foreach ($datos as $key => $rowFormatOnce)
+        {
+            $fila = $rowFormatOnce->num_fila;
+            // $imei = $rowFormatOnce->imei;
+            $imei_luhn = $rowFormatOnce->imei_luhn;
+            $operacion = $rowFormatOnce->operacion;
+            $numero_servicio = $rowFormatOnce->numero_servicio;
+            $imsi = $rowFormatOnce->imsi;
+            $codigo_subsanacion = $rowFormatOnce->codigo_subsanacion;
+            $subsana = $rowFormatOnce->subsana;
+
+            $descripcionFila .= "$fila|$operacion|$imei_luhn|$numero_servicio|$imsi|$codigo_subsanacion";
+            if ($key < count($datos) - 1)
+                $descripcionFila .= "\n";
+        }
+
+        // if (!empty($descripcionFila)){}
+        $fileName = 'EXEPCION/26_EXCEPCIONES_'.$date.'.TXT';
+        Storage::disk('public')->put($fileName, $descripcionFila);
+
+        echo '26_EXCEPCIONES_';
+    }
+
+    public function createformat20($date='20230922')
+    {
+        $datos = DB::table("renteseg.formato20_fase3_renteseg")->select('*')->where('fecha_declara','=',$date)
+                ->orderBy("num_fila", 'ASC')->get();
+        $descripcionFila = "";
+
+        foreach ($datos as $key => $rowFormatOnce)
+        {
+            $fila = $rowFormatOnce->num_fila;
+            $tipo = $rowFormatOnce->tipo;
+            $accion = $rowFormatOnce->accion;
+            $fecha_hora_bloqueo_desbloqueo = $rowFormatOnce->fecha_hora_bloqueo_desbloqueo;
+            $codigo_subsanacion = $rowFormatOnce->codigo_subsanacion;
+            $subsana = $rowFormatOnce->subsana;
+            $imei_luhn = $rowFormatOnce->imei_luhn;
+
+            $descripcionFila .= "$fila|$imei_luhn|$tipo|$accion|$fecha_hora_bloqueo_desbloqueo|$codigo_subsanacion";
+            if ($key < count($datos) - 1)
+                $descripcionFila .= "\n";
+        }
+
+        // if (!empty($descripcionFila)){}
+        $fileName = 'F20/26_BDGSMAYOTROSPAISES_'.$date.'.TXT';
+        Storage::disk('public')->put($fileName, $descripcionFila);
+
+        echo '26_BDGSMAYOTROSPAISES_';
+    }
+
 }
