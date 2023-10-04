@@ -14,7 +14,9 @@ class FormatoOnce extends Model
     protected $primaryKey = null;
     public $incrementing = false;
     public $timestamps = false;
-    public $fillable = ['id', 'num_fila', 'num_servicio', 'imei', 'fec_hor_vinculacion', 'imsi', 'tipo_abonado', 'tipo_doc_legal', 'numdocumento', 'imei_luhn', 'subsana'];
+    public $fillable = ['id', 'num_fila', 'num_servicio', 'imei', 'fec_hor_vinculacion', 'imsi',
+                        'tipo_abonado', 'tipo_doc_legal', 'numdocumento', 'imei_luhn', 'subsana',
+                        'codigo_subsanacion'];
 
     /**
      * Retorna todos los cambios de equipo de un chip agrupado por dia

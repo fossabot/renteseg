@@ -15,7 +15,7 @@ class FormatoUno extends Model
     public $incrementing = false;
     public $timestamps = false;
 
-    
+
     protected $fillable = [
         'num_fila',
         'cambio_num',
@@ -49,7 +49,9 @@ class FormatoUno extends Model
         'fec_actualizacion',
         'imei_luhn',
         'fecha_declarado',
-        'subsana'
+        'subsana',
+        'num_servicio_anterior',
+        'codigo_subsanacion'
     ];
 
 
