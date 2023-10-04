@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Http\Controllers\CrearHashController;
+use App\Http\Controllers\FormatoUnoController;
+use Carbon\Carbon;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Http\Request;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+
+class CrearFormatosF3 implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    /**
+     * Create a new job instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        //
+    }
+
+    /**
+     * Execute the job.
+     *
+     * @return void
+     */
+    public function handle()
+    {
+        $carpeta = 'nombre_de_la_carpeta';
+        $date = Carbon::parse(date('Ymd'));
+        $dateYesterday = $date->format('Ymd');
+
+        if (!Storage::disk('public')->exists($dateYesterday)) {
+            Storage::disk('public')->makeDirectory($dateYesterday);
+        }
+        $foramto1= new FormatoUnoController();
+        $request = new Request();
+        $request->merge(['fecha'=>$dateYesterday]);
+        $foramto1->index($request);
+
+
+        $crearhash=new CrearHashController();
+        $crearhash->hash_sig($dateYesterday);
+
+
+    }
+}

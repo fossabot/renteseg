@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
+use function PHPUnit\Framework\isNull;
+
 class FormatoUnoController extends Controller
 {
     /**
@@ -30,11 +32,11 @@ class FormatoUnoController extends Controller
 
             DB::beginTransaction();
             $i = 0;
-            // $date = Carbon::parse(date('Ymd'));
-            // $dateYesterday = $date->subDay()->format('Ymd');
-            $dateYesterday = $request['fecha'];
+            $date = Carbon::parse(date('Ymd'));
+            $dateYesterday = $date->subDay()->format('Ymd');
+            $dateYesterday_formato = $request['fecha'];
             $listViewImei = FormatoUno::getLastImeiWithView($dateYesterday);
-
+            /* dd($listViewImei); */
             foreach ($listViewImei as $key => $viewImei)
             {
                 $i++;
@@ -69,7 +71,8 @@ class FormatoUnoController extends Controller
                 $fechaDeclaracionJurada = null;
                 $fechaActualizacion = $viewImei->fecha_actualizacion;
                 $imeiModificado = $viewImei->imei_modificado;
-                $imei_luhn = $this->cambiarImeiLuhn($imeiModificado);
+
+                $imei_luhn = $imeiModificado==''? '':$this->cambiarImeiLuhn($imeiModificado);
 
                 // CAMPO 1
                 if (strlen($numFila) == 8 and is_numeric($numFila)){
@@ -353,7 +356,7 @@ class FormatoUnoController extends Controller
                 ]);
             }
 
-            $dateYesterday = '20230922';
+            /* $dateYesterday = '20230922'; */
             # Leer los datos almacenados en renteseg
             $descripcionFila = "";
             $rowsFormatOne = FormatoUno::where([['subsana', '=', 'N'], ['fecha_declarado', '=', $dateYesterday]])->get();
@@ -433,7 +436,7 @@ class FormatoUnoController extends Controller
             $media = '';
             // $media = Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/RA/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
             // if (!empty($descripcionFila)){}
-            $fileName = 'F1/26_RA_'.$dateYesterday.'.TXT';
+            $fileName = $dateYesterday_formato.'/26_RA_'.$dateYesterday_formato.'.TXT';
             $media = Storage::disk('public')->put($fileName, $descripcionFila);
 
             # Enviar correo
@@ -453,7 +456,7 @@ class FormatoUnoController extends Controller
                 'type_subject' => 'ERROR AL GENERAR FORMATO RA',
                 'message' => "Mostrar los errores: <br> ".implode(' </br> ',$errors).' <br><strong>Obervaciones: </strong>'.$ex->getMessage()
             ];
-            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['danzt159vdga0@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
             DB::rollback();
             return response(['error' => $ex->getMessage()], 400);
         }
