@@ -65,9 +65,9 @@ Route::post('/imei/authorization/report/user', function()
 Route::post('/imei/authorization/report', function()
 {
     return response()->json([
-        "fechaMensaje" => "20221027101251",
-        "codigoMensaje" => "102",
-        "idProceso" => "8784884848"
+        "fechaMensaje" => "Hola",
+        "codigoMensaje" => "CAusa",
+        "idProceso" => "Bibiana estuvo aqui"
     ],200);
 })->middleware('cliente');
 
