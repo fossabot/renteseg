@@ -173,6 +173,7 @@ class FormatoUno extends Model
         DB::connection('pgsql_cdr')->select($query);
         $query="select * from cdr_control.tmp_realtime tp where tp.hash not in (select ciib.hash
         from cdr_control.cdr_imsi_imei_base ciib where ciib.estado = 1 and ciib.estado_servicio::integer <> 5)";
+       /*  dd(DB::connection('pgsql_cdr')->select($query)); */
         return DB::connection('pgsql_cdr')->select($query);
     }
 }

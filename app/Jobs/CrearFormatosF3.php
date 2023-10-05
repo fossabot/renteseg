@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Http\Controllers\CrearHashController;
+use App\Http\Controllers\FormatoOnceController;
 use App\Http\Controllers\FormatoUnoController;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
@@ -48,6 +49,8 @@ class CrearFormatosF3 implements ShouldQueue
         $request->merge(['fecha'=>$dateYesterday]);
         $foramto1->index($request);
 
+        $foramto11= new FormatoOnceController();
+        $foramto11->index($request);
 
         $crearhash=new CrearHashController();
         $crearhash->hash_sig($dateYesterday);

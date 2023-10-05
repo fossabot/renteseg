@@ -19,57 +19,56 @@ class FormatoOnceController extends Controller
     {
         try {
             DB::beginTransaction();
-            // $i = 0;
-            // $errors = [];
-            // $date = Carbon::parse(date('Ymd'));
-            // // $dateYesterday = $date->subDay()->format('Ymd');
-            // $dateYesterday = $request['fecha'] ;
-            $dateYesterday = '20230922' ;
-            // $AllImeiImsi = FormatoOnce::getAllChangesForDay($dateYesterday);
+            $i = 0;
+            $errors = [];
+            $date = Carbon::parse(date('Ymd'));
+            $dateYesterday = $date->subDay()->format('Ymd');
+            $dateYesterday_formato = $request['fecha'];
+            $AllImeiImsi = FormatoOnce::getAllChangesForDay($dateYesterday);
+            // dd($AllImeiImsi);
+            foreach ($AllImeiImsi as $key => $oneImsi)
+            {
+                $i++;
+                $numFila = str_pad($i, 8, "0", STR_PAD_LEFT);
+                $numTelefonico = $oneImsi->numero_telefonico;
+                $imei = trim($oneImsi->imei);
+                $fechaHoraPrimeraVinculacion = $oneImsi->fecha_hora_primera_vinculacion;
+                $imsi = trim($oneImsi->imsi);
+                $abonadoTipo = $oneImsi->tipo_abonado;
+                $tipoDocumentoAbonado = intval($oneImsi->tipo_documento_abonado);
+                $numDocumentoAbonado = $oneImsi->num_documento_abonado;
+                $imeiModificado = $oneImsi->imei_modificado;
+                $imeiLuhn = $this->cambiarImeiLuhn($imeiModificado);
 
-            // foreach ($AllImeiImsi as $key => $oneImsi)
-            // {
-            //     $i++;
-            //     $numFila = str_pad($i, 8, "0", STR_PAD_LEFT);
-            //     $numTelefonico = $oneImsi->numero_telefonico;
-            //     $imei = trim($oneImsi->imei);
-            //     $fechaHoraPrimeraVinculacion = $oneImsi->fecha_hora_primera_vinculacion;
-            //     $imsi = trim($oneImsi->imsi);
-            //     $abonadoTipo = $oneImsi->tipo_abonado;
-            //     $tipoDocumentoAbonado = intval($oneImsi->tipo_documento_abonado);
-            //     $numDocumentoAbonado = $oneImsi->num_documento_abonado;
-            //     $imeiModificado = $oneImsi->imei_modificado;
-            //     $imeiLuhn = $this->cambiarImeiLuhn($imeiModificado);
+                if (strlen($numTelefonico) <> 9){
+                    $errors['numTelefonico'] = "Error en la longitud del número telefónico.";
+                }
+                if (strlen($imei) <> 15){
+                    $errors['imei'] = "Error en la longitud del imei.";
+                }
 
-            //     if (strlen($numTelefonico) <> 9){
-            //         $errors['numTelefonico'] = "Error en la longitud del número telefónico.";
-            //     }
-            //     if (strlen($imei) <> 15){
-            //         $errors['imei'] = "Error en la longitud del imei.";
-            //     }
-
-            //     FormatoOnce::create([
-            //         'num_fila' => $numFila,
-            //         'num_servicio' => $numTelefonico,
-            //         'imei' => $imei,
-            //         'fec_hor_vinculacion' => $fechaHoraPrimeraVinculacion,
-            //         'imsi' => $imsi,
-            //         'tipo_abonado' => $abonadoTipo,
-            //         'tipo_doc_legal' => $tipoDocumentoAbonado,
-            //         'numdocumento' => $numDocumentoAbonado,
-            //         'imei_luhn' => $imeiLuhn,
-            //         'subsana' => (count($errors) > 0) ? "S" : "N"
-            //     ]);
-            // }
+                FormatoOnce::create([
+                    'num_fila' => $numFila,
+                    'num_servicio' => $numTelefonico,
+                    'imei' => $imei,
+                    'fec_hor_vinculacion' => $fechaHoraPrimeraVinculacion,
+                    'imsi' => $imsi,
+                    'tipo_abonado' => $abonadoTipo,
+                    'tipo_doc_legal' => $tipoDocumentoAbonado,
+                    'numdocumento' => $numDocumentoAbonado,
+                    'imei_luhn' => $imeiLuhn,
+                    'subsana' => (count($errors) > 0) ? "S" : "N"
+                ]);
+            }
 
             #Enviar correo
-            // $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO 11" : "FORMATO 11 GENERADO CORRECTAMENTE";
-            // $bodyMail = (count($errors) > 0) ? "Mostrar los errores: ".implode(' </br> ',$errors) : "No se encontraron errores al generar Formato 11 de abonados";
-            // $datos = [
-            //     'type_subject' => $asuntoMail,
-            //     'message' => $bodyMail
-            // ];
-            // Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            $asuntoMail = (count($errors) > 0) ? "ERROR AL GENERAR FORMATO 11" : "FORMATO 11 GENERADO CORRECTAMENTE";
+            $bodyMail = (count($errors) > 0) ? "Mostrar los errores: ".implode(' </br> ',$errors) : "No se encontraron errores al generar Formato 11 de abonados";
+            $datos = [
+                'type_subject' => $asuntoMail,
+                'message' => $bodyMail
+            ];
+            Mail::to(['danzt159vdga0@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             $descripcionFila = "";
             $rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N']])->get();
@@ -94,7 +93,7 @@ class FormatoOnceController extends Controller
             $media = '';
              // Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/F11/26_VINSERVIMEI_'.$dateYesterday.'.txt', $descripcionFila);
             // if (!empty($descripcionFila)){}
-            $fileName = 'F11/26_VINSERVIMEI_'.$dateYesterday.'.TXT';
+            $fileName =$dateYesterday_formato.'/26_VINSERVIMEI_'.$dateYesterday_formato.'.TXT';
             $media = Storage::disk('public')->put($fileName, $descripcionFila);
 
             DB::commit();
@@ -106,7 +105,7 @@ class FormatoOnceController extends Controller
                 'type_subject' => "ERROR AL GENERAR FORMATO 11" ,
                 'message' => "Mostrar los errores: ".implode(' </br> ',$errors).' <br><strong>Obervacviones: </strong>'.$ex->getMessage()
             ];
-            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['danzt159vdga0@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             DB::rollback();
             return response(['error' => $ex->getMessage()], 400);
