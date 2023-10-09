@@ -446,7 +446,7 @@ class FormatoUnoController extends Controller
                 'type_subject' => $asuntoMail,
                 'message' => $bodyMail
             ];
-            Mail::to(['danzt159vdga0@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
             DB::commit();
             return response(['state' => 1 , 'message' => "Formato RA generado correctamente, ".count($rowsFormatOne)." registros.","errors" => implode('</br> ', $errors), 'media' => $media]);
 
@@ -456,7 +456,7 @@ class FormatoUnoController extends Controller
                 'type_subject' => 'ERROR AL GENERAR FORMATO RA',
                 'message' => "Mostrar los errores: <br> ".implode(' </br> ',$errors).' <br><strong>Obervaciones: </strong>'.$ex->getMessage()
             ];
-            Mail::to(['danzt159vdga0@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
             DB::rollback();
             return response(['error' => $ex->getMessage()], 400);
         }

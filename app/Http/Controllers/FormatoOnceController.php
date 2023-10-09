@@ -68,10 +68,11 @@ class FormatoOnceController extends Controller
                 'type_subject' => $asuntoMail,
                 'message' => $bodyMail
             ];
-            Mail::to(['danzt159vdga0@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             $descripcionFila = "";
-            $rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N']])->get();
+            $rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N'],['fec_hor_vinculacion','like',$dateYesterday.'%']])->get();
+
             foreach ($rowsFormatOnce as $key => $rowFormatOnce)
             {
                 $fila = $rowFormatOnce->num_fila;
@@ -105,7 +106,7 @@ class FormatoOnceController extends Controller
                 'type_subject' => "ERROR AL GENERAR FORMATO 11" ,
                 'message' => "Mostrar los errores: ".implode(' </br> ',$errors).' <br><strong>Obervacviones: </strong>'.$ex->getMessage()
             ];
-            Mail::to(['danzt159vdga0@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             DB::rollback();
             return response(['error' => $ex->getMessage()], 400);

@@ -44,9 +44,11 @@ class CrearFormatosF3 implements ShouldQueue
         if (!Storage::disk('public')->exists($dateYesterday)) {
             Storage::disk('public')->makeDirectory($dateYesterday);
         }
-        $foramto1= new FormatoUnoController();
+
         $request = new Request();
         $request->merge(['fecha'=>$dateYesterday]);
+
+        $foramto1= new FormatoUnoController();
         $foramto1->index($request);
 
         $foramto11= new FormatoOnceController();

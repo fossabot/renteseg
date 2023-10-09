@@ -20,7 +20,7 @@ class FormatoDiecisieteController extends Controller
     {
         try {
             // DB::beginTransaction();
-
+            //validamos los  campos enviados por renteseg
             $validator = Validator::make($request->all(), [
                 "fechaMensaje" => "required",
                 "codigoMensaje" => "required",
