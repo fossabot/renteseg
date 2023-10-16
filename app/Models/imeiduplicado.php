@@ -16,15 +16,14 @@ class imeiduplicado extends Model
         // sacar fecha maxima del primer ime y fecha minima del segundo imei para compara si la segunda hora esta dentro de la primera
         $fecha = date('Ymd', time());
         $ayer = date('Ymd', strtotime($fecha . ' - 1 day'));
-        $ayer='20231009';
+        //$ayer='20231009';
         //$fecha = '20230118';
         $fecha_mes = date('Ym', time());
         //EXTRAEMOS TODOS LOS IMSIS --PORQUE AQUI CON SEGURIDAD ESTAN TODOS
         //$querySelectImsis = "select distinct trim(cp.serverimsi) as imsi from cdr_history.cdr_pgw_history cp order by imsi";
         $querySelectImsis = "select servedimeisv as imei,serverimsi as imsi,min(recordopeningtime),max(timeofreport)
-                            --from cdr_history.cdr_pgw_history_20231009
-                            from cdr_history.cdr_pgw_history_$ayer
-                            --from  cdr_control.cdr_consumo_dia  cp
+                            from  cdr_control.cdr_consumo_dia  cp
+                            where to_char(recordopeningtime, 'YYYYMMDD')='$ayer'
                             group by servedimeisv,serverimsi
                             order by servedimeisv desc";
         $resultSelectImsis = DB::connection('pgsql_cdr')->select($querySelectImsis);
@@ -39,7 +38,7 @@ class imeiduplicado extends Model
     public static function validar_sospechosos(){
         $fecha = date('Ymd', time());
         $ayer = date('Ymd', strtotime($fecha . ' - 1 day'));
-        $ayer='20231009';
+        //$ayer='20231009';
         //$fecha = '20230118';
         $fecha_mes = date('Ym', time());
 
@@ -61,31 +60,26 @@ class imeiduplicado extends Model
                 $imei_imsi[$value->imei]=["'".$value->imsi."'"];
             }
 
-    }
-    foreach ($imei_imsi as $key => $value) {
-        //separamos el array para poder buscar los imsis en los cdr
-        $imsissearch=implode(",", $imei_imsi[$key]);
-        //consultamos a los cdr de datos
-        $querysesionescdr = "select trim(left(servedimeisv, 14)) as imei,serverimsi as imsi,chargingid,substring(cp.servedmsisdn ,length(cp.servedmsisdn) - 8, length(cp.servedmsisdn)) as msisdn,  min(EXTRACT(EPOCH FROM recordopeningtime)) as inicio,max(EXTRACT(EPOCH FROM timeofreport)) as fin
-                            from  public.cdr_pgw  cp
-                            where serverimsi in ($imsissearch)
-                            and to_char(recordopeningtime, 'YYYYMMDD')='$ayer'
-                            group by servedimeisv,serverimsi,chargingid ,recordopeningtime,servedmsisdn
-                            order by recordopeningtime asc";
-        //ejecutamos query de datos
-        $resultsesiones = DB::connection('pgsql_cdr')->select($querysesionescdr);
-/*         $datacompara=[];
-        foreach ($resultsesiones as $key => $value) {
-
-            array_push($datacompara,$value);
         }
-        dd($datacompara); */
+        foreach ($imei_imsi as $key => $value) {
+            //separamos el array para poder buscar los imsis en los cdr
+            $imsissearch=implode(",", $imei_imsi[$key]);
+            //consultamos a los cdr de datos
+            $querysesionescdr = "select trim(left(servedimeisv, 14)) as imei,serverimsi as imsi,chargingid,substring(cp.servedmsisdn ,length(cp.servedmsisdn) - 8, length(cp.servedmsisdn)) as msisdn,  min(EXTRACT(EPOCH FROM recordopeningtime)) as inicio,max(EXTRACT(EPOCH FROM timeofreport)) as fin
+                                from  public.cdr_pgw  cp
+                                where serverimsi in ($imsissearch)
+                                and to_char(recordopeningtime, 'YYYYMMDD')='$ayer'
+                                group by servedimeisv,serverimsi,chargingid ,recordopeningtime,servedmsisdn
+                                order by recordopeningtime asc";
+            //ejecutamos query de datos
+            $resultsesiones = DB::connection('pgsql_cdr')->select($querysesionescdr);
 
-        $a=Static::validar($resultsesiones);
+
+            $a=Static::validar($resultsesiones);
 
 
 
-    }
+        }
         /* return $imei_imsi; */
 
     }
