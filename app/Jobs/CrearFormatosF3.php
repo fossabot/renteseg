@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Http\Controllers\CrearHashController;
 use App\Http\Controllers\FormatoOnceController;
 use App\Http\Controllers\FormatoUnoController;
+use App\Http\Controllers\ImeiDuplicadosController;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -40,19 +41,32 @@ class CrearFormatosF3 implements ShouldQueue
         $carpeta = 'nombre_de_la_carpeta';
         $date = Carbon::parse(date('Ymd'));
         $dateYesterday = $date->format('Ymd');
-
+        $datemonth = $date->format('Ym');
+        $fechaMenosUnMes = $date->subMonth();
+        $fechab=$fechaMenosUnMes->format('Ym');
         if (!Storage::disk('public')->exists($dateYesterday)) {
             Storage::disk('public')->makeDirectory($dateYesterday);
         }
 
         $request = new Request();
         $request->merge(['fecha'=>$dateYesterday]);
+        $request->merge(['fechad'=>$datemonth]);
+        $request->merge(['fechab'=>$fechab]);
+
+        //dd($request->all());
 
         $foramto1= new FormatoUnoController();
         $foramto1->index($request);
 
         $foramto11= new FormatoOnceController();
         $foramto11->index($request);
+
+        $foramtoduplicados= new ImeiDuplicadosController();
+        $foramtoduplicados->obtenersospechosos();
+
+        if ($date->day == 2) {
+            $foramtoduplicados->crear_duplicados($request);
+        }
 
         $crearhash=new CrearHashController();
         $crearhash->hash_sig($dateYesterday);

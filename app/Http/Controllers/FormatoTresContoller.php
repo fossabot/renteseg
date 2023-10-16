@@ -19,15 +19,15 @@ use stdClass;
 
 class FormatoTresContoller extends Controller
 {
-  
-    
+
+
 public function data(){
 
     $data_db=formatotres::get();
     $data_res=array();
     foreach ($data_db as $key => $value) {
 
-        
+
         $fila=new stdClass(); //creamos el objeto para enviar la data
         $fila->fechaMensaje=$value->fec_hor_men;
         $fila->codigoMensaje=$value->codigo_mensaje;
@@ -101,8 +101,8 @@ public static function store(Request $request){
     $formatotres=formatotres::create($request->all());
 
     if($formatotres){
-        // $response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
-        $response=['response' =>json_decode("{\"codigoMensaje\":\"103\",\"fechaMensaje\":\"$sequenciaR->fechaMensaje\",\"imei\":\"$formatotres->imei\",\"accionImei\":\"B\",\"accionServicio\":\"SSP\",\"idProceso\":\"545488841484\"}"), 'httpcode' => 200];
+        $response=RentesegApi::getUnblock($token["token"],$formatotres);//hacemos el envio a renteseg
+        //$response=['response' =>json_decode("{\"codigoMensaje\":\"103\",\"fechaMensaje\":\"$sequenciaR->fechaMensaje\",\"imei\":\"$formatotres->imei\",\"accionImei\":\"B\",\"accionServicio\":\"SSP\",\"idProceso\":\"545488841484\"}"), 'httpcode' => 200];
         if($response['httpcode'] ==500){
         DB::rollBack();
             return  json_encode([
@@ -112,7 +112,7 @@ public static function store(Request $request){
         }
 
 
-        
+
         $accimei='';
         $accservi='';
         $imeid='';

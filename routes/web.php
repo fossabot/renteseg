@@ -4,6 +4,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 use App\Http\Controllers\CrearHashController;
+use App\Http\Controllers\ImeiDuplicadosController;
 use App\Http\Controllers\SftpRentesegController;
 use App\Http\Controllers\test_api;
 use GuzzleHttp\Client;
@@ -67,3 +68,6 @@ Route::get('/des/hash',[CrearHashController::class,'hash_sig_des']);
 
 
 Route::get('/sftp/renteseg',[SftpRentesegController::class,'index']);
+
+route::get('imei/duplicado',[ImeiDuplicadosController::class,'obtenersospechosos']);
+route::get('imei/creararc',[ImeiDuplicadosController::class,'crear_duplicados']);
