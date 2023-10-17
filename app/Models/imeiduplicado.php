@@ -24,8 +24,11 @@ class imeiduplicado extends Model
         $querySelectImsis = "select servedimeisv as imei,serverimsi as imsi,min(recordopeningtime),max(timeofreport)
                             from  cdr_control.cdr_consumo_dia  cp
                             where to_char(recordopeningtime, 'YYYYMMDD')='$ayer'
+                            and servedimeisv <>''
                             group by servedimeisv,serverimsi
                             order by servedimeisv desc";
+                            //from cdr_history.cdr_pgw_history_20231016  cp
+                            //from  cdr_control.cdr_consumo_dia  cp
         $resultSelectImsis = DB::connection('pgsql_cdr')->select($querySelectImsis);
         $imei_imsi=[];
         //recorremos todas las imsis

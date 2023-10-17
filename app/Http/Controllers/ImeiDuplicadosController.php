@@ -15,12 +15,13 @@ class ImeiDuplicadosController extends Controller
         $duplicados=imeiduplicado::obtner_sopechosos_dia();
         $fecha = date('Ymd', time());
         $ayer = date('Ymd', strtotime($fecha . ' - 1 day'));
-        $ayer='20231009';
+        //$ayer='20231009';
         foreach ($duplicados as $key => $value) {
             if(count($duplicados[$key])>1){
+                //dd($duplicados[$key]);
                 Log::info($fecha.' imei duplicados',$duplicados[$key]);
                 foreach ($duplicados[$key] as $key1 => $value1) {
-                    /* dd($value1->imsi); */
+                    //dd($value1->imsi);
                     echo "<pre>";
                     echo "el imei sospechoso es :".$key."<br>";
                     print_r($value1);
