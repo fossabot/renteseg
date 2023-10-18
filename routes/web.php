@@ -70,4 +70,5 @@ Route::get('/des/hash',[CrearHashController::class,'hash_sig_des']);
 Route::get('/sftp/renteseg',[SftpRentesegController::class,'index']);
 
 route::get('imei/duplicado',[ImeiDuplicadosController::class,'obtenersospechosos']);
+route::get('imei/valida',[ImeiDuplicadosController::class,'validar_sospechosos_fecha']);
 route::get('imei/creararc',[ImeiDuplicadosController::class,'crear_duplicados']);
