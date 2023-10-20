@@ -10,6 +10,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use stdClass;
@@ -197,13 +198,16 @@ class FormatoDiecisieteController extends Controller
         }
         catch (Exception $ex)
         {
-            $this->sendEmail("ERROR AL GENERAR FORMATO 11", "Mostrar los errores: <br> ".$ex->getMessage());
+            $this->sendEmail("ERROR AL GENERAR FORMATO 17", "Mostrar los errores: <br> ".$ex->getMessage());
             // DB::rollBack();
-
+            //devolveremos un RENRC000000 que esun error de la aplicacion
             return response([
                 "fechaMensaje" => date('Ymdhis'),
-                "error" => $ex->getMessage()
+                "codigoMensaje" => $request['codigoMensaje'],
+                "idProceso" => $request['idProceso'],
+                "codigoRechazo" => 'RENRC000000'
             ], 400);
+            Log::info("error en el foramto 17: ".$ex->getMessage());
         }
     }
 
