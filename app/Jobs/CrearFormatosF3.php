@@ -74,5 +74,6 @@ class CrearFormatosF3 implements ShouldQueue
 
         $crearhash=new CrearHashController();
         $crearhash->hash_sig($dateYesterday);
+
     }
 }
