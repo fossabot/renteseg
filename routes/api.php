@@ -120,24 +120,4 @@ Route::get('/mensajetxt/{telefono}/{mensaje}', function($tele,$conte){
 });
 
 Route::get('/rentesegGetSequencetest', [RentesegApiController::class, 'rentesegSecuenciatest']);
-Route::get('/pruebaF10', function()
-{
-    $formatoDiez = new FormatoDiezController();
-    $request = new Request();
-
-    $date = Carbon::parse(date('Ymd'));
-    $dateYesterday = $date->format('Ymd');
-    $datemonth = $date->format('Ym');
-    $fechaMenosUnMes = $date->subMonth();
-    $fechab=$fechaMenosUnMes->format('Ym');
-
-    if (!Storage::disk('public')->exists($dateYesterday)) {
-        Storage::disk('public')->makeDirectory($dateYesterday);
-    }
-
-    $request->merge(['fecha'=>$dateYesterday]);
-    $request->merge(['fechad'=>$datemonth]);
-    $request->merge(['fechab'=>$fechab]);
-
-    $formatoDiez->generarData($request);
-});
+Route::get('/pruebaF10', [FormatoDiezController::class, 'generarDataTest']);
