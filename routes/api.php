@@ -121,3 +121,4 @@ Route::get('/mensajetxt/{telefono}/{mensaje}', function($tele,$conte){
 
 Route::get('/rentesegGetSequencetest', [RentesegApiController::class, 'rentesegSecuenciatest']);
 Route::get('/pruebaF10', [FormatoDiezController::class, 'generarDataTest']);
+
