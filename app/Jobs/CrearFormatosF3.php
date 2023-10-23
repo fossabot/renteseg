@@ -1,8 +1,8 @@
 <?php
-
 namespace App\Jobs;
 
 use App\Http\Controllers\CrearHashController;
+use App\Http\Controllers\FormatoDiezController;
 use App\Http\Controllers\FormatoOnceController;
 use App\Http\Controllers\FormatoUnoController;
 use App\Http\Controllers\ImeiDuplicadosController;
@@ -68,9 +68,12 @@ class CrearFormatosF3 implements ShouldQueue
             $foramtoduplicados->crear_duplicados($request);
         }
 
+        // F10
+        $formatoDiez = new FormatoDiezController();
+        $formatoDiez->generarData($request);
+
         $crearhash=new CrearHashController();
         $crearhash->hash_sig($dateYesterday);
-
 
     }
 }

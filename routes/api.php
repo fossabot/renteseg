@@ -5,6 +5,7 @@ use App\Http\Controllers\FormatoDiecinueveController;
 use App\Http\Controllers\FormatoTresContoller;
 use App\Http\Controllers\TestBloqueoController;
 use App\Http\Controllers\FormatoDiecisieteController;
+use App\Http\Controllers\FormatoDiezController;
 use App\Http\Controllers\FormatoDoceController;
 use App\Http\Controllers\FormatoOchoController;
 use App\Http\Controllers\FormatoOnceController;
@@ -14,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\test_api;
 use App\Models\RentesegApi;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -119,3 +122,24 @@ Route::get('/mensajetxt/{telefono}/{mensaje}', function($tele,$conte){
 
 
 Route::get('/rentesegGetSequencetest', [RentesegApiController::class, 'rentesegSecuenciatest']);
+Route::get('/pruebaF10', function()
+{
+    $formatoDiez = new FormatoDiezController();
+    $request = new Request();
+
+    $date = Carbon::parse(date('Ymd'));
+    $dateYesterday = $date->format('Ymd');
+    $datemonth = $date->format('Ym');
+    $fechaMenosUnMes = $date->subMonth();
+    $fechab=$fechaMenosUnMes->format('Ym');
+
+    if (!Storage::disk('public')->exists($dateYesterday)) {
+        Storage::disk('public')->makeDirectory($dateYesterday);
+    }
+
+    $request->merge(['fecha'=>$dateYesterday]);
+    $request->merge(['fechad'=>$datemonth]);
+    $request->merge(['fechab'=>$fechab]);
+
+    $formatoDiez->generarData($request);
+});
