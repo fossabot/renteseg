@@ -119,8 +119,6 @@ Route::get('/mensajetxt/{telefono}/{mensaje}', function($tele,$conte){
     $mensaje=RentesegApi::generateFtpOperator($tele,$conte);
 });
 
-
-
 Route::get('/rentesegGetSequencetest', [RentesegApiController::class, 'rentesegSecuenciatest']);
 Route::get('/pruebaF10', function()
 {

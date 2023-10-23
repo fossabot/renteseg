@@ -132,4 +132,25 @@ class FormatoDiezController extends Controller
 
           return "$number".($sum * 9) % 10;
     }
+
+    public function generarDataTest()
+    {
+        $request = new Request();
+
+        $date = Carbon::parse(date('Ymd'));
+        $dateYesterday = $date->format('Ymd');
+        $datemonth = $date->format('Ym');
+        $fechaMenosUnMes = $date->subMonth();
+        $fechab=$fechaMenosUnMes->format('Ym');
+
+        if (!Storage::disk('public')->exists($dateYesterday)) {
+            Storage::disk('public')->makeDirectory($dateYesterday);
+        }
+
+        $request->merge(['fecha'=>$dateYesterday]);
+        $request->merge(['fechad'=>$datemonth]);
+        $request->merge(['fechab'=>$fechab]);
+
+        $this->generarData($request);
+    }
 }
