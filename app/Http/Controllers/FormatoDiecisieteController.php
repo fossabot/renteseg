@@ -315,7 +315,7 @@ class FormatoDiecisieteController extends Controller
             return response([
                 "fechaMensaje" => date('Ymdhis'),
                 "error" => $th->getMessage()
-            ], 400);
+            ], 200);
         }
     }
 
