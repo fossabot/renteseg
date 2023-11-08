@@ -206,7 +206,7 @@ class FormatoDiecisieteController extends Controller
                 "codigoMensaje" => $request['codigoMensaje'],
                 "idProceso" => $request['idProceso'],
                 "codigoRechazo" => 'RENRC000000'
-            ], 400);
+            ], 200);
             Log::info("error en el foramto 17: ".$ex->getMessage());
         }
     }
