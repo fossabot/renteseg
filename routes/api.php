@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\EntelApiController;
+use App\Http\Controllers\FormatoCincoController;
 use App\Http\Controllers\FormatoDiecinueveController;
 use App\Http\Controllers\FormatoTresContoller;
 use App\Http\Controllers\TestBloqueoController;
@@ -65,14 +66,7 @@ Route::post('/imei/authorization/report/user', function()
 
 })->middleware('cliente');
 
-Route::post('/imei/authorization/report', function()
-{
-    return response()->json([
-        "fechaMensaje" => "20221027101251",
-        "codigoMensaje" => "102",
-        "idProceso" => "8784884848"
-    ],200);
-})->middleware('cliente');
+Route::post('/imei/authorization/report', [FormatoCincoController::class,'crear'])->middleware('cliente');
 
 #Formato 17
 Route::post('/daily/validation', [FormatoDiecisieteController::class, 'create'])->middleware('cliente');
