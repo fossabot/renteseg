@@ -19,7 +19,7 @@ class RentesegApi extends Model
         ->withOptions([
             'verify' => false
         ])
-        ->post('https://10.47.0.171:30701/auth/realms/renteseg/protocol/openid-connect/token',[
+        ->post('https://'.env('APIRENTESEG').'/auth/realms/renteseg/protocol/openid-connect/token',[
             'client_id' => 'renteseg-rest-dolphin',
             'client_secret' => 'HxqHGxLyNzOdtK3QiQUXk1ju4YBUlEL5',
             'grant_type' => 'client_credentials',
@@ -41,7 +41,7 @@ class RentesegApi extends Model
         ])
         ->acceptJson()
         ->withToken($token)
-        ->get('https://10.47.0.171:30701/api/v1/sequence');
+        ->get('https://'.env('APIRENTESEG').'/api/v1/sequence');
 
         $token = $response->body();
         $httpcode = $response->status();
@@ -54,7 +54,7 @@ class RentesegApi extends Model
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
-          CURLOPT_URL => 'https://10.47.0.171:30701/api/v1/sequence',
+          CURLOPT_URL => 'https://'.env('APIRENTESEG').'/api/v1/sequence',
           CURLOPT_RETURNTRANSFER => true,
           CURLOPT_ENCODING => '',
           CURLOPT_MAXREDIRS => 10,
@@ -96,7 +96,7 @@ class RentesegApi extends Model
         ])
         ->acceptJson()
         ->withToken($token)
-        ->post('https://10.47.0.171:30701/api/v1/imei/effectivedate',$data_res_form_diec);
+        ->post('https://'.env('APIRENTESEG').'/api/v1/imei/effectivedate',$data_res_form_diec);
 
         $token = $response->body();
         $httpcode = $response->status();
@@ -134,7 +134,7 @@ class RentesegApi extends Model
         ])
         ->acceptJson()
         ->withToken($token)
-        ->post('https://10.47.0.171:30701/api/v1/imei/block/unblock',$data_res_form_tres);
+        ->post('https://'.env('APIRENTESEG').'/api/v1/imei/block/unblock',$data_res_form_tres);
 
         $token = $response->body();
         $httpcode = $response->status();
@@ -150,7 +150,7 @@ class RentesegApi extends Model
             ])
             ->acceptJson()
             ->withToken($token)
-            ->post('https://10.47.0.171:30701/api/v1/registration/line',$pameters);
+            ->post('https://'.env('APIRENTESEG').'/api/v1/registration/line',$pameters);
 
             $token = $response->body();
             $httpcode = $response->status();
