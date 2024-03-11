@@ -19,7 +19,7 @@ class RentesegApi extends Model
         ->withOptions([
             'verify' => false
         ])
-        ->post('https://'.env('APIRENTESEG').'/auth/realms/renteseg/protocol/openid-connect/token',[
+        ->post('https://'.env('APIRENTESEGTOKEN').'/auth/realms/renteseg/protocol/openid-connect/token',[
             'client_id' => 'renteseg-rest-dolphin',
             'client_secret' => 'HxqHGxLyNzOdtK3QiQUXk1ju4YBUlEL5',
             'grant_type' => 'client_credentials',
