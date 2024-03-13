@@ -294,7 +294,7 @@ class FormatoUnoController extends Controller
                 // validar campo 28
                 if($vinculacionServicio == 1 and ($origenEquipoTerminalMovil == 1 or $origenEquipoTerminalMovil == 2 or $origenEquipoTerminalMovil == 3)){
                     array_push($success,28);
-                }else{
+                }else if ($vinculacionServicio == 1 and empty($origenEquipoTerminalMovil)){
                     array_push($errors,28);
                 }
 
@@ -437,6 +437,7 @@ class FormatoUnoController extends Controller
             // $media = Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/RA/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
             // if (!empty($descripcionFila)){}
             $fileName = $dateYesterday_formato.'/26_RA_'.$dateYesterday_formato.'.TXT';
+            //$fileName = $dateYesterday_formato.'/26_RA_inicio_'.$dateYesterday_formato.'.TXT';
             $media = Storage::disk('public')->put($fileName, $descripcionFila);
 
             # Enviar correo
