@@ -27,11 +27,11 @@ Route::get('/', function()
 {
 
 
-    $request=['title' => 'test'];
+/*     $request=['title' => 'test'];
     Http::withBody(
        $request
     )->post('https://jsonplaceholder.typicode.com/posts/');
-
+ */
 
 
 

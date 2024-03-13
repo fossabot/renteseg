@@ -44,27 +44,7 @@ Route::get('/auth/realms/renteseg/protocol/openid-connect/token', function()
     ]);
 })->middleware('cliente');
 
-Route::post('/imei/authorization/report/user', function()
-{
-    return response()->json([
-            'fechaMensaje' => '20221027101251',
-            'codigoMensaje' => '101',
-            "idProceso" => "545488841484",
-            "numServicio" => "985623698",
-            "imsi" => "498815265402728",
-            "imei" => "498815265402728",
-            "medioReporte" => "1",
-            "fuenteReporte" => "2",
-            "motivoReporte" => "P",
-            "fechaReporte" => "20221027101251",
-            "nombreUsuario" => "Carlos",
-            "apellidoPaternoUsuario" => "Borja",
-            "apellidoMaternoUsuario" => "Grado",
-            "tipoDocumento" => "1",
-            "numeroDocumento" => "534652504"
-        ]);
-
-})->middleware('cliente');
+Route::post('/imei/authorization/report/user',[FormatoCincoController::class,'reportuser'])->middleware('cliente');
 
 Route::post('/imei/authorization/report', [FormatoCincoController::class,'crear'])->middleware('cliente');
 
