@@ -35,7 +35,8 @@ class FormatoUnoController extends Controller
             $date = Carbon::parse(date('Ymd'));
             $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday_formato = $request['fecha'];
-            $listViewImei = FormatoUno::getLastImeiWithView($dateYesterday);
+            // $listViewImei = FormatoUno::getLastImeiWithView($dateYesterday);
+            $listViewImei = FormatoUno::getBaseRA($dateYesterday);
             /* dd($listViewImei); */
             foreach ($listViewImei as $key => $viewImei)
             {
@@ -265,7 +266,7 @@ class FormatoUnoController extends Controller
                     if (isset($motivosBaja[$motivoBajaServicio]))
                         array_push($success, 24);
                     else
-                        array_push($error, 24);
+                        array_push($errors, 24);
                 }
 
                 // validar 25
@@ -294,7 +295,7 @@ class FormatoUnoController extends Controller
                 // validar campo 28
                 if($vinculacionServicio == 1 and ($origenEquipoTerminalMovil == 1 or $origenEquipoTerminalMovil == 2 or $origenEquipoTerminalMovil == 3)){
                     array_push($success,28);
-                }else{
+                }else if ($vinculacionServicio == 1 and empty($origenEquipoTerminalMovil)){
                     array_push($errors,28);
                 }
 
