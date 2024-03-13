@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\formatotres;
 use App\Models\RentesegApi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -143,10 +144,16 @@ class RentesegApiController extends Controller
 
 
     public function block_unblock(Request $request){
-        $token=RentesegApi::getToken($a=1);//obtenemos token de renteseg
 
-        $response=RentesegApi::getUnblock($token["token"],$request->all());
-
+        $token=RentesegApi::getToken();//obtenemos token de renteseg
+        $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
+        $request->merge(['fec_hor_men' => $sequenciaR->fechaMensaje]);
+        $request->merge(['num_secuencial_renteseg' => $sequenciaR->idProceso]);
+        /* usamos el metro create para hacer el insert en la tabla */
+        DB::beginTransaction();
+        $formatotres=formatotres::create($request->all());
+        $response=RentesegApi::getUnblock($token["token"],$formatotres);
+        DB::rollBack();
         return $response;
     }
 
