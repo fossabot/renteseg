@@ -55,7 +55,7 @@ class FormatoUno extends Model
     ];
 
 
-    public static function getLastImeiWithViewlast($fecha)
+    public static function getLastImeiWithView($fecha)
     {
          //Eliminar table temporal
         $query_drop_table = "DROP TABLE IF EXISTS cdr_control.tmp_realtime;";
@@ -179,7 +179,7 @@ class FormatoUno extends Model
 
 
     // esta funcion solo sera poara el inicio de produccion de renteseg fase 3 nunca mas se usara o asi dicen :v
-    public static function getLastImeiWithView($fecha)
+    public static function getLastImeiWithViewlast($fecha)
     {
          //Eliminar table temporal
         $query_drop_table = "DROP TABLE IF EXISTS cdr_control.tmp_realtime;";
