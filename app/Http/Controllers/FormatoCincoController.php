@@ -12,20 +12,29 @@ class FormatoCincoController extends Controller
     public function crear(AutoReport $request)  {
 
 
-        dd($request->all());
-        $token=EntelApi::getToken();
-        $consultaimei=EntelApi::getLecturaImei($request->imei,$token);
-
-        if($consultaimei->status=='Whitelist'){
-
-        }else{
-
+        // dd("asdas");
+        // $token=EntelApi::getToken();
+        // $consultaimei=EntelApi::getLecturaImei($request->imei,$token);
+        $response=[
+            "fechaMensaje" => $request->fechaMensaje,
+            "codigoMensaje" => $request->codigoMensaje,
+            "idProceso" =>  $request->idProceso
+        ];
+        $status=200;
+        $consultaimei=EntelApi::consulta_entel($request->imei);
+        if ($request->accion=="D"){//si la accion es desbloqueo validamos que este en lista blanca sino retornamos error controlado
+            //dd($consultaimei["response"]->LIM_MIR_vEIR->status);
+            if($consultaimei["response"]->LIM_MIR_vEIR->status!="WhiteList"){
+                $response["codigoRechazo"]="RENRC000000";
+            }
         }
-        return response()->json([
-            "fechaMensaje" => "20221027101251",
-            "codigoMensaje" => "102",
-            "idProceso" => "8784884848"
-        ],200);
+        if($request->accion=="B"){//si la accion es bloqueo validamos que este en lista blanca sino retornamos error controlado
+            //dd($consultaimei["response"]->LIM_MIR_vEIR->status);
+            if($consultaimei["response"]->LIM_MIR_vEIR->status=="WhiteList"){
+                $response["codigoRechazo"]="RENRC000000";
+            }
+        }
+        return response()->json($response,$status);
     }
 
 

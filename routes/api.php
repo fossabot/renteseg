@@ -44,7 +44,7 @@ Route::get('/auth/realms/renteseg/protocol/openid-connect/token', function()
     ]);
 })->middleware('cliente');
 
-Route::post('/imei/authorization/report/user',[FormatoCincoController::class,'reportuser'])->middleware('cliente');
+Route::post('/imei/authorization/report/user',[FormatoCincoController::class,'crear'])->middleware('cliente');
 
 Route::post('/imei/authorization/report', [FormatoCincoController::class,'crear'])->middleware('cliente');
 
