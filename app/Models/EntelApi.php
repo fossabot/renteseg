@@ -5,12 +5,25 @@ namespace App\Models;
 use GuzzleHttp\Client;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Support\Facades\Http;
 class EntelApi extends Model
 {
     use HasFactory;
 
+    public static  function consulta_entel($imei)
+    {
+        $imeisinlunh=substr($imei,0,-1);
 
+        $response=Http::withOptions([
+            'verify' => false
+        ])
+        ->acceptJson()
+        ->get('http://10.1.129.200/getapientel.php?imei='.$imeisinlunh);
+
+        $token = $response->body();
+        $httpcode = $response->status();
+        return ['response' => json_decode($token), 'httpcode' => $httpcode];
+    }
 
 
     public static function getToken()
