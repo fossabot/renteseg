@@ -121,8 +121,8 @@ class FormatoOnceController extends Controller
             $i = 0;
             $errors = [];
             $date = Carbon::parse(date('Ymd'));
-            // $dateYesterday = $date->subDay()->format('Ymd');
-            $dateYesterday = '20240319';
+            $dateYesterday = $date->subDay()->format('Ymd');
+            //$dateYesterday = '20240319';
             $dateYesterday_formato = $request['fecha'];
             $AllImeiImsi = FormatoOnce::getAllChangesForDayjulio($dateYesterday);
 
