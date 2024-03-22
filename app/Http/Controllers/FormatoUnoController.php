@@ -35,7 +35,7 @@ class FormatoUnoController extends Controller
             $date = Carbon::parse(date('Ymd'));
             $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday_formato = $request['fecha'];
-             $listViewImei = FormatoUno::getLastImeiWithViewlast($dateYesterday);
+            $listViewImei = FormatoUno::getLastImeiWithView($dateYesterday);
             //$listViewImei = FormatoUno::getBaseRA($dateYesterday);
             /* dd($listViewImei); */
             foreach ($listViewImei as $key => $viewImei)

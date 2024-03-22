@@ -59,8 +59,8 @@ class CrearFormatosF3 implements ShouldQueue
         $foramto1->index($request);
 
         $foramto11= new FormatoOnceController();
-        // $foramto11->index($request);
-        $foramto11->getAllVinculaciones($request);
+        $foramto11->index($request);
+        //$foramto11->getAllVinculaciones($request);
 
         $foramtoduplicados= new ImeiDuplicadosController();
         $foramtoduplicados->obtenersospechosos();
