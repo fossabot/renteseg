@@ -123,7 +123,7 @@ class RentesegApi extends Model
             "apellidoPaternoUsuario"=>$formato->apepaterno_usuario,
             "apellidoMaternoUsuario"=>$formato->apematerno_usuario,
             "tipoDocumento"=>$formato->tipo_doc_legal,
-            "numeroDocumento "=>$formato->numdocumento,
+            "numeroDocumento"=>$formato->numdocumento,
         );
 
 
