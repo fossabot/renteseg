@@ -40,6 +40,7 @@ class AutoReportUser extends FormRequest
         //     "codigo" => 0,
         //     "mensaje" => $validator->errors(),
         // ]);
+        dump($validator->errors());exit;
         $response = new Response(['error' => $validator->errors()], 422);
         throw new ValidationException($validator, $response);
     }

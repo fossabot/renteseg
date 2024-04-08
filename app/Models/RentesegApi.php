@@ -83,7 +83,7 @@ class RentesegApi extends Model
             "numServicio"=>$formato->num_servicio,
             "imei"=> $formato->imei,
             "fechaHoraBloqDesbloq"=>$formato->fec_hor_blo_des,
-            "motivoBloqDesbloq"=>$formato->motsupension_reactservicio,
+            "motivoBloqDesbloq"=>$formato->motivo_blo_des_equi,
             "fechaHoraSuspReact"=>$formato->fec_hor_suspension,
             "motivoSuspReact" =>$formato->motsupension_reactservicio
 
