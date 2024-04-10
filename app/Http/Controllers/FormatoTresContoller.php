@@ -113,7 +113,7 @@ public static function store(Request $request){
             return  json_encode([
                 "error" => 1,
                 "mensaje" => "Error al enviar a renteseg",
-                "codigo_error"=>$response["response"]["codigoRechazo"]
+                "codigo_error"=>$response["response"]->codigoRechazo
             ]);
         }
 
