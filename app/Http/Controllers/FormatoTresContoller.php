@@ -109,6 +109,12 @@ public static function store(Request $request){
                 "error" => 1,
                 "mensaje" => "NO esta funcionando la api de renteseg",
             ]);
+        }else if ($response['httpcode'] ==400){
+            return  json_encode([
+                "error" => 1,
+                "mensaje" => "Error al enviar a renteseg",
+                "codigo_error"=>$response["response"]["codigoRechazo"]
+            ]);
         }
 
 
