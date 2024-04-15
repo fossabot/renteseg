@@ -36,7 +36,7 @@ class CrearHashController extends Controller
         $txt=Storage::disk('public')->allFiles($fecha);
 
          // Cargar la clave privada desde un archivo PEM privada
-         $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('produccion/dolphin_key_prod.key'));
+         $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('produccion/firmados/dolphin_private.key'));
 
         foreach ($txt as $key => $value) {
             if (strpos($value, '.TXT') !== false) {
@@ -71,16 +71,16 @@ class CrearHashController extends Controller
     public function hash_sig_des(){
         // Ruta al archivo .
         //dd(Storage::disk('public')->allFiles());
-        $archivoSign = Storage::disk('public')->get('101/pruebasrenteseg/26_RA_20230920.sign');
+        $archivoSign = Storage::disk('public')->get('20240415/26_RA_20240415.sign');
 
         // Ruta al archivo original
-        $archivoOriginal = Storage::disk('public')->get('101/pruebasrenteseg/26_RA_20230920.TXT');
+        $archivoOriginal = Storage::disk('public')->get('20240415/26_RA_20240415.TXT');
 
         // Contenido del archivo original
-        $contenidoOriginal = Storage::disk('public')->get('101/pruebasrenteseg/26_RA_20230920.TXT');
+        $contenidoOriginal = Storage::disk('public')->get('20240415/26_RA_20240415.TXT');
 
         // Clave pública del remitente (en formato PEM)
-        $clavePublica = Storage::disk('public')->get('101/dolphin_key_pub.pub');
+        $clavePublica = Storage::disk('public')->get('produccion/firmados/dolphin_pub.cer');
         /* dd($archivoSign); */
         // Verificar la firma
         $verificado = openssl_verify($contenidoOriginal, $archivoSign, $clavePublica, OPENSSL_ALGO_SHA256);
