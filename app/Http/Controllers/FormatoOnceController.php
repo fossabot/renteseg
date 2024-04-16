@@ -25,7 +25,7 @@ class FormatoOnceController extends Controller
             // $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday = '20240319';
             $dateYesterday_formato = $request['fecha'];
-            $AllImeiImsi = FormatoOnce::getAllChangesForDayjulio($dateYesterday);
+            $AllImeiImsi = FormatoOnce::getAllChangesForDay($dateYesterday);
 
             foreach ($AllImeiImsi as $key => $oneImsi)
             {
