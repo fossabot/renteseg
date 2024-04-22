@@ -22,6 +22,7 @@ class FormatoOnceController extends Controller
             $i = 0;
             $errors = [];
             $date = Carbon::parse(date('Ymd'));
+            $find=$date->format('Y-m-d');
             $dateYesterday = $date->subDay()->format('Ymd');
             //$dateYesterday = '20240319';
             $dateYesterday_formato = $request['fecha'];
@@ -72,7 +73,7 @@ class FormatoOnceController extends Controller
             Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             $descripcionFila = "";
-            $rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N'],['fec_hor_vinculacion','like',$dateYesterday.'%']])->get();
+            $rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N'],['fec_hor_vinculacion','like',$find.'%']])->get();
 
             foreach ($rowsFormatOnce as $key => $rowFormatOnce)
             {
