@@ -73,7 +73,8 @@ class FormatoOnceController extends Controller
             Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             $descripcionFila = "";
-            $rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N'],['fec_hor_vinculacion','like',$find.'%']])->get();
+            //$rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N'],['fec_hor_vinculacion','like',$dateYesterday.'%']])->get();
+            $rowsFormatOnce = FormatoOnce::where([['subsana', '=', 'N'],['fecha_creacion','like',$find.'%']])->get();
 
             foreach ($rowsFormatOnce as $key => $rowFormatOnce)
             {
