@@ -437,8 +437,8 @@ class FormatoUnoController extends Controller
             $media = '';
             // $media = Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/RA/26_RA_'.$dateYesterday.'.txt', $descripcionFila);
             // if (!empty($descripcionFila)){}
-            //$fileName = $dateYesterday_formato.'/26_RA_'.$dateYesterday_formato.'.TXT';
-            $fileName = $dateYesterday_formato.'/26_RA_inicio_'.$dateYesterday_formato.'.TXT';
+            $fileName = $dateYesterday_formato.'/26_RA_'.$dateYesterday_formato.'.TXT';
+            //$fileName = $dateYesterday_formato.'/26_RA_inicio_'.$dateYesterday_formato.'.TXT';
             $media = Storage::disk('public')->put($fileName, $descripcionFila);
 
             # Enviar correo
