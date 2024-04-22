@@ -360,7 +360,7 @@ class FormatoUnoController extends Controller
             /* $dateYesterday = '20230922'; */
             # Leer los datos almacenados en renteseg
             $descripcionFila = "";
-            $rowsFormatOne = FormatoUno::where([['subsana', '=', 'N'], ['fecha_declarado', '=', $dateYesterday]])->get();
+            $rowsFormatOne = FormatoUno::where([['subsana', '=', 'N'], ['fecha_declarado', '=', $dateYesterday]])->orderBy('num_fila','desc')->get();
             foreach ($rowsFormatOne as $key => $row)
             {
                 $fila = $row->num_fila;
