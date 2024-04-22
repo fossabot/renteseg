@@ -75,7 +75,9 @@ class CrearFormatosF3 implements ShouldQueue
         //lista exe
         $fileName = $dateYesterday.'/26_EXCEPCIONES_'.$dateYesterday.'.TXT';
         $media = Storage::disk('public')->put($fileName,'');
-
+        //deteccion cdr
+        // $fileName = $dateYesterday.'/26_EXCEPCIONES_'.$dateYesterday.'.TXT';
+        // $media = Storage::disk('public')->put($fileName,'');
         $crearhash=new CrearHashController();
         $crearhash->hash_sig($dateYesterday);
 
