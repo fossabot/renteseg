@@ -79,6 +79,12 @@ class CrearFormatosF3 implements ShouldQueue
         //lista exe
         $fileName2 = $dateYesterday.'/26_BDGSMAYOTROSPAISES_'.$dateYesterday.'.TXT';
         $media2 = Storage::disk('public')->put($fileName2,'');
+
+
+        //EQSERV
+        $fileName2 = $dateYesterday.'/26_EQSERV_'.$dateYesterday.'.TXT';
+        $media2 = Storage::disk('public')->put($fileName2,'');
+
         //deteccion cdr
         // $fileName = $dateYesterday.'/26_EXCEPCIONES_'.$dateYesterday.'.TXT';
         // $media = Storage::disk('public')->put($fileName,'');
