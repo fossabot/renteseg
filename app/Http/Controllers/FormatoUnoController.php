@@ -33,9 +33,10 @@ class FormatoUnoController extends Controller
             DB::beginTransaction();
             $i = 0;
             $date = Carbon::parse(date('Ymd'));
+            $fechaparara = $date->format('Y-m-d');
             $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday_formato = $request['fecha'];
-            $listViewImei = FormatoUno::getLastImeiWithView($dateYesterday);
+            $listViewImei = FormatoUno::getLastImeiWithView($fechaparara);
             //$listViewImei = FormatoUno::getBaseRA($dateYesterday);
             /* dd($listViewImei); */
             foreach ($listViewImei as $key => $viewImei)
@@ -360,7 +361,7 @@ class FormatoUnoController extends Controller
             /* $dateYesterday = '20230922'; */
             # Leer los datos almacenados en renteseg
             $descripcionFila = "";
-            $rowsFormatOne = FormatoUno::where([['subsana', '=', 'N'], ['fecha_declarado', '=', $dateYesterday]])->orderBy('num_fila','asc')->get();
+            $rowsFormatOne = FormatoUno::where([['fecha_declarado', '=', $dateYesterday]])->orderBy('num_fila','asc')->get();
             foreach ($rowsFormatOne as $key => $row)
             {
                 $fila = $row->num_fila;

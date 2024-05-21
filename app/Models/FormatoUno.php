@@ -167,6 +167,7 @@ class FormatoUno extends Model
         as b on a.fecha_vincula =b.fecha_max order by fecha_vincula
         ) as x
         on x.msisdn=right(y.msisdn,9)
+        where DATE(y.abo_fec_act) < '$fecha'
         order by x.fecha_vincula,y.co_fec_reg";
 
         DB::connection('pgsql_cdr')->select($query);
