@@ -70,7 +70,7 @@ class FormatoUnoController extends Controller
                 $vinculacionServicio = $viewImei->vinculacion_servicio;
                 $imei = $viewImei->imei;
                 $fechaHoraPrimeraVinculacion = $viewImei->fecha_hora_primera_vinculacion;
-                $origenEquipoTerminalMovil = 2;
+                $origenEquipoTerminalMovil = $viewImei->vinculacion_servicio==2?'':2;
                 $fechaDeclaracionJurada = null;
 
                 if($viewImei->vinculacion_servicio==2 and $viewImei->fecha_actualizacion=='') {
