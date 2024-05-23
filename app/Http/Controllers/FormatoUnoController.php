@@ -33,6 +33,7 @@ class FormatoUnoController extends Controller
             DB::beginTransaction();
             $i = 0;
             $date = Carbon::parse(date('Ymd'));
+            $dateprimer = Carbon::parse(date('Ymd'));
             $fechaparara = $date->format('Y-m-d');
             $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday_formato = $request['fecha'];
@@ -71,7 +72,13 @@ class FormatoUnoController extends Controller
                 $fechaHoraPrimeraVinculacion = $viewImei->fecha_hora_primera_vinculacion;
                 $origenEquipoTerminalMovil = 2;
                 $fechaDeclaracionJurada = null;
-                $fechaActualizacion = $viewImei->fecha_actualizacion;
+
+                if($viewImei->vinculacion_servicio==2 and $viewImei->fecha_actualizacion=='') {
+
+                    $fechaActualizacion = $dateprimer;
+                }else{
+                    $fechaActualizacion =$viewImei->fecha_actualizacion;
+                }
                 $imeiModificado = $viewImei->imei_modificado;
 
                 $imei_luhn = $imeiModificado==''? '':$this->cambiarImeiLuhn($imeiModificado);
