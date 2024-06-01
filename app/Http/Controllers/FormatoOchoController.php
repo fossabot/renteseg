@@ -21,7 +21,7 @@ class FormatoOchoController extends Controller
     {
         try {
 
-            $equiposInoperativos = FormatoOcho::where('subsana','=','N')->orderBy('id','ASC')->get();
+            $equiposInoperativos = FormatoOcho::where('subsana','!=','N')->orderBy('id','ASC')->get();
             $errors = [];
             $descripcionFila = "";
             foreach ($equiposInoperativos as $key => $equiposIno)
@@ -41,7 +41,7 @@ class FormatoOchoController extends Controller
                 'message' => $bodyMail
             ];
 
-            Mail::to(['juniorvegareyes12@gmail.com', 'junior_vega2008@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['victor.gomez.ext@dolphin.pe', 'victor.gomez.ext@dolphin.pe'])->send(new FormatoEmailRenteseg($datos));
             return response(['state' => 1 , 'message' => "Formato 8 generado correctamente."]);
 
         } catch (Exception $exe) {

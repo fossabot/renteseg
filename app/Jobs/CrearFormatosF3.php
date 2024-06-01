@@ -65,9 +65,16 @@ class CrearFormatosF3 implements ShouldQueue
         $foramtoduplicados= new ImeiDuplicadosController();
         $foramtoduplicados->obtenersospechosos();
 
+        if ($date->day == 1) {
+            // F8
+            $fileName = $dateYesterday.'/26_INOPEN_'.$dateYesterday.'.TXT';
+            $media = Storage::disk('public')->put($fileName,'');
+        }
+
         if ($date->day == 2) {
             $foramtoduplicados->crear_duplicados($request);
         }
+
 
         // F10
         $formatoDiez = new FormatoDiezController();
