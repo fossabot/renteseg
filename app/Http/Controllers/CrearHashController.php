@@ -93,4 +93,41 @@ class CrearHashController extends Controller
             echo "Error al verificar la firma.";
         }
     }
+
+    public function hash_sig_gz($fecha){
+        /* $a=Storage::get('public/26_VINSERVIMEI_20230912.TXT');
+        $b=Storage::disk('public')->get('dolphin_key.key');
+           $c=Storage::disk('public')->get('dolphin_key_pub.pub'); */
+
+        $txt=Storage::disk('public')->allFiles($fecha);
+
+            // Cargar la clave privada desde un archivo PEM privada
+            $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('produccion/firmados/dolphin_private.key'));
+
+        foreach ($txt as $key => $value) {
+            if (strpos($value, '.gz') !== false) {
+                $separ=explode('/',$value);
+                $cantida=count($separ)-1;
+                $sep=explode('.',$separ[$cantida]);
+                $dataToSign=Storage::disk('public')->get($value);
+                  /*  dd($sep[0]); */
+                   /*  dd($privateKey); */
+                    // Firmar los datos utilizando la clave privada
+                    //(datos a firmar,valor donde se guadara la llamada de exito,clave en formato pen,algoritmo de firma)
+                    openssl_sign($dataToSign, $signature, $privateKey, OPENSSL_ALGO_SHA256);
+                    // Base64 codificar la firma para almacenarla o transmitirla
+                    /*  $base64Signature = base64_encode($signature); */
+                    /* dd($signature); */
+
+                    // Guardar la firma en un archivo o transmitirla según tus necesidades
+                    Storage::disk('public')->put($fecha."/".$sep[0].'.sign', $signature);
+                    /* file_put_contents(storage_path('app/public/101/pruebasrenteseg/'.$sep[0].'.sign'), $signature); */
+
+                    // Liberar los recursos
+                    openssl_free_key($privateKey);
+
+                    echo "Firma generada y guardada en '".$sep[0].".sign'.";
+            }
+        }
+    }
 }
