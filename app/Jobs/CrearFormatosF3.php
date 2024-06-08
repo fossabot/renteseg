@@ -97,7 +97,7 @@ class CrearFormatosF3 implements ShouldQueue
         // $media = Storage::disk('public')->put($fileName,'');
         $crearhash=new CrearHashController();
         $crearhash->hash_sig($dateYesterday);
-        $crearhash->hash_sig_gz($dateYesterday);
+        //$crearhash->hash_sig_gz($dateYesterday);
 
     }
 }
