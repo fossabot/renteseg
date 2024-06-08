@@ -129,7 +129,7 @@ class CrearHashController extends Controller
                     $compressedContent = gzencode($dataToSign, 9); // Nivel de compresión 9 (máximo)
 
                     // Nombre del archivo comprimido
-                    $compressedFileName = $sep[0].'TXT.gz';
+                    $compressedFileName = $sep[0].'.TXT.gz';
 
                     // Guardar el archivo comprimido en el sistema de archivos de Laravel
                     Storage::disk('public')->put($fecha."/CDR/".$compressedFileName, $compressedContent);
