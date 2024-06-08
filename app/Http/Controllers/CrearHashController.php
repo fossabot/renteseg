@@ -68,16 +68,16 @@ class CrearHashController extends Controller
 
 
     }
-    public function hash_sig_des(){
+    public function hash_sig_des($fecha,$sign,$original){
         // Ruta al archivo .
         //dd(Storage::disk('public')->allFiles());
-        $archivoSign = Storage::disk('public')->get('20240415/26_RA_20240415.sign');
+        $archivoSign = Storage::disk('public')->get($fecha."/".$sign);
 
         // Ruta al archivo original
-        $archivoOriginal = Storage::disk('public')->get('20240415/26_RA_20240415.TXT');
+        $archivoOriginal = Storage::disk('public')->get($fecha."/".$original);
 
         // Contenido del archivo original
-        $contenidoOriginal = Storage::disk('public')->get('20240415/26_RA_20240415.TXT');
+        $contenidoOriginal = Storage::disk('public')->get($fecha."/".$original);
 
         // Clave pública del remitente (en formato PEM)
         $clavePublica = Storage::disk('public')->get('produccion/firmados/dolphin_pub.cer');

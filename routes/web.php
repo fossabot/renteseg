@@ -64,7 +64,7 @@ Route::get('/crear/key',[CrearHashController::class,'crear']);
 
 Route::get('/crear/hash/{fecha}',[CrearHashController::class,'hash_sig']);
 
-Route::get('/des/hash',[CrearHashController::class,'hash_sig_des']);
+Route::get('/desencriptar/{fecha}/{sign}/{original}',[CrearHashController::class,'hash_sig_des']);
 
 
 Route::get('/sftp/renteseg',[SftpRentesegController::class,'index']);
