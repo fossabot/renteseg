@@ -99,13 +99,13 @@ class CrearHashController extends Controller
         $b=Storage::disk('public')->get('dolphin_key.key');
            $c=Storage::disk('public')->get('dolphin_key_pub.pub'); */
 
-        $txt=Storage::disk('public')->allFiles($fecha);
+        $txt=Storage::disk('public')->allFiles($fecha."/CDR");
 
             // Cargar la clave privada desde un archivo PEM privada
             $privateKey = openssl_pkey_get_private(Storage::disk('public')->get('produccion/firmados/dolphin_private.key'));
 
         foreach ($txt as $key => $value) {
-            if (strpos($value, '.gz') !== false) {
+            if (strpos($value, '.TXT') !== false) {
                 $separ=explode('/',$value);
                 $cantida=count($separ)-1;
                 $sep=explode('.',$separ[$cantida]);
@@ -125,7 +125,15 @@ class CrearHashController extends Controller
 
                     // Liberar los recursos
                     openssl_free_key($privateKey);
+                    // Comprimir el contenido
+                    $compressedContent = gzencode($dataToSign, 9); // Nivel de compresión 9 (máximo)
 
+                    // Nombre del archivo comprimido
+                    $compressedFileName = $value.'.gz';
+
+                    // Guardar el archivo comprimido en el sistema de archivos de Laravel
+                    Storage::disk('public')->put($fecha."/CDR/".$compressedFileName, $compressedContent);
+                    // Storage::put($compressedFileName, $compressedContent);
                     echo "Firma generada y guardada en '".$sep[0].".sign'.";
             }
         }
