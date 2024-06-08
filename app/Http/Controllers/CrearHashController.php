@@ -120,7 +120,7 @@ class CrearHashController extends Controller
                     /* dd($signature); */
 
                     // Guardar la firma en un archivo o transmitirla según tus necesidades
-                    Storage::disk('public')->put($fecha."/".$sep[0].'.sign', $signature);
+                    Storage::disk('public')->put($fecha."/CDR/".$sep[0].'.sign', $signature);
                     /* file_put_contents(storage_path('app/public/101/pruebasrenteseg/'.$sep[0].'.sign'), $signature); */
 
                     // Liberar los recursos
@@ -129,7 +129,7 @@ class CrearHashController extends Controller
                     $compressedContent = gzencode($dataToSign, 9); // Nivel de compresión 9 (máximo)
 
                     // Nombre del archivo comprimido
-                    $compressedFileName = $value.'.gz';
+                    $compressedFileName = $sep[0].'TXT.gz';
 
                     // Guardar el archivo comprimido en el sistema de archivos de Laravel
                     Storage::disk('public')->put($fecha."/CDR/".$compressedFileName, $compressedContent);
