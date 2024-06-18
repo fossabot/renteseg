@@ -53,10 +53,10 @@ Route::post('/login2', function () {
     ]);
 })->name('login2');
 
-Route::get('/v2/imei/authorization/report/user', function()
-{
-    return json_encode(['status', 'message' => 'hola mundo']);
-});
+// Route::get('/v2/imei/authorization/report/user', function()
+// {
+//     return json_encode(['status', 'message' => 'hola mundo']);
+// });
 
 
 //esta ruta no se debe descomentar por que crearia nuevas claves publicas y privdas y se perderia la validacion de renteseg
