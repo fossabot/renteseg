@@ -10,6 +10,7 @@ use Exception;
 use Hamcrest\Type\IsNumeric;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -34,10 +35,14 @@ class FormatoUnoController extends Controller
             $i = 0;
             $date = Carbon::parse(date('Ymd'));
             $dateprimer = Carbon::parse(date('Ymd'));
+            $dateprimer =$dateprimer->format('Ymd');
             $fechaparara = $date->format('Y-m-d');
             $dateYesterday = $date->subDay()->format('Ymd');
             $dateYesterday_formato = $request['fecha'];
             $listViewImei = FormatoUno::getLastImeiWithView($fechaparara);
+            Log::alert("inicio RA");
+            //dd($dateprimer);
+            Log::warning($listViewImei);
             //$listViewImei = FormatoUno::getBaseRA($dateYesterday);
             /* dd($listViewImei); */
             foreach ($listViewImei as $key => $viewImei)
@@ -76,8 +81,11 @@ class FormatoUnoController extends Controller
                 if($viewImei->vinculacion_servicio==2 and $viewImei->fecha_actualizacion=='') {
 
                     $fechaActualizacion = $dateprimer;
+                    $test=1;
                 }else{
-                    $fechaActualizacion =$viewImei->fecha_actualizacion;
+                    //$fechaActualizacion =$viewImei->fecha_actualizacion;
+                    $fechaActualizacion=$dateYesterday;
+                    $test=2;
                 }
                 $imeiModificado = $viewImei->imei_modificado;
 
@@ -328,7 +336,43 @@ class FormatoUnoController extends Controller
                     array_push($success, 30);
                 }
 
-                FormatoUno::create([
+                $validarrenteseginsert=[   'num_fila' => $numFila,
+                'cambio_num' => $cambioNumeroTelef,
+                'num_servicio' => $numServicioTelef,
+                'titular_servicio' => $titularidadServicio,
+                'tipo_abonado' => $tipoAbonado,
+                'nom_abonado' => $nombresAbonado,
+                'apepaterno_abonado' => $apellidosPaternoAbonado,
+                'apematerno_abonado' => $apellidosMaternoAbonado,
+                'razon_social' => $razonSocial,
+                'tipo_doc_legal' => $tipoDocumentoLegal,
+                'numdocumento' => $numDocumentoLegal,
+                'nom_representante' => $nombresRepresentanteLegal,
+                'apepaterno_representante' => $apellidoPaternoRepresentanteLegal,
+                'apematerno_representante' => $apellidoMaternaRepresentanteLegal,
+                'tipdocumento_representante' => $tipoDocumentoPresentanteLegal,
+                'numdocumento_representante' => $numeroPresentanteLegal,
+                'nacionalidad_abonado' => $nacionalidadAbonado,
+                'imsi' => $imsi,
+                'tipo_contratacion' => $tipoContratacion,
+                'modalidad_contrato' => $modalidadContrato,
+                'fec_hor_activacion' => $fechayHoraActivacion,
+                'estado_servicio' => $estadoServicio,
+                'motivo_suspension' => $motivoSuspensionServicio,
+                'motivo_baja' => $motivoBajaServicio,
+                'vinculacion_servicio' => $vinculacionServicio,
+                'imei' => $imei,
+                'fec_hor_vinculacion' => $fechaHoraPrimeraVinculacion,
+                'orig_equip_terminal' => $origenEquipoTerminalMovil,
+                'fec_declaracion_jurada' => $fechaDeclaracionJurada,
+                'test'=>$test,
+                'fec_actualizacion' => $fechaActualizacion,
+                'imei_luhn' => $imei_luhn,
+                'fecha_declarado' => $dateYesterday,
+                'subsana' => (count($errors) > 0) ? 'S' : 'N'
+                ];
+                Log::info("datos a insertar renteseg ".$numFila,$validarrenteseginsert);
+        FormatoUno::create([
                     'num_fila' => $numFila,
                     'cambio_num' => $cambioNumeroTelef,
                     'num_servicio' => $numServicioTelef,
