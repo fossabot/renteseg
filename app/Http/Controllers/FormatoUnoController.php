@@ -80,7 +80,7 @@ class FormatoUnoController extends Controller
 
                 if($viewImei->vinculacion_servicio==2 and $viewImei->fecha_actualizacion=='') {
 
-                    $fechaActualizacion = $dateprimer;
+                    $fechaActualizacion = $dateYesterday;
                     $test=1;
                 }else{
                     //$fechaActualizacion =$viewImei->fecha_actualizacion;
