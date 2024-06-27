@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AutoReport;
 use App\Http\Requests\AutoReportUser;
+use App\Jobs\FormatoDiecinueveJob;
 use App\Models\EntelApi;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,10 @@ class FormatoCincoController extends Controller
             "idProceso" =>  $request->idProceso
         ];
         $status=200;
+        $request->merge(['numServicio' => '']);
+        FormatoDiecinueveJob::dispatchAfterResponse($request);
+
+
         // $consultaimei=EntelApi::consulta_entel($request->imei);
         // if ($request->accion=="D"){//si la accion es desbloqueo validamos que este en lista blanca sino retornamos error controlado
         //     //dd($consultaimei["response"]->LIM_MIR_vEIR->status);

@@ -7,8 +7,10 @@ use App\Http\Controllers\CrearHashController;
 use App\Http\Controllers\ImeiDuplicadosController;
 use App\Http\Controllers\SftpRentesegController;
 use App\Http\Controllers\test_api;
+use App\Jobs\FormatoDiecinueveJob;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
@@ -74,3 +76,13 @@ Route::get('/sftp/renteseg',[SftpRentesegController::class,'index']);
 route::get('imei/duplicado',[ImeiDuplicadosController::class,'obtenersospechosos']);
 route::get('imei/valida',[ImeiDuplicadosController::class,'validar_sospechosos_fecha']);
 route::get('imei/creararc',[ImeiDuplicadosController::class,'crear_duplicados']);
+
+
+
+route::get('queue',function(Request $request){
+    // dd($request->all());
+    $request->merge(['numServicio' => '']);
+    FormatoDiecinueveJob::dispatch($request->all());
+
+    return $request;
+});
