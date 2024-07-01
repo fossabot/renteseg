@@ -67,7 +67,7 @@ class CrearFormatosF3 implements ShouldQueue
 
         if ($date->day == 1) {
             // F8
-            $fileName = $dateYesterday.'/26_INOPEN_'.$dateYesterday.'.TXT';
+            $fileName = $dateYesterday.'/26_INOPEN_'.$datemonth.'.TXT';
             $media = Storage::disk('public')->put($fileName,'');
         }
 
@@ -79,18 +79,22 @@ class CrearFormatosF3 implements ShouldQueue
         // F10
         $formatoDiez = new FormatoDiezController();
         $formatoDiez->generarData($request);
-        //lista exe
+        //lista exe f18
         $fileName = $dateYesterday.'/26_EXCEPCIONES_'.$dateYesterday.'.TXT';
         $media = Storage::disk('public')->put($fileName,'');
 
-        //lista exe
+        //lista exe f20
         $fileName2 = $dateYesterday.'/26_BDGSMAYOTROSPAISES_'.$dateYesterday.'.TXT';
         $media2 = Storage::disk('public')->put($fileName2,'');
 
 
-        //EQSERV
+        //EQSERV f12
         $fileName2 = $dateYesterday.'/26_EQSERV_'.$dateYesterday.'.TXT';
         $media2 = Storage::disk('public')->put($fileName2,'');
+
+        //EQSERV f12
+        $retirados = $dateYesterday.'/26_RETIRADOS_SPI_'.$dateYesterday.'.TXT';
+        $media2 = Storage::disk('public')->put($retirados,'');
 
         //deteccion cdr
         // $fileName = $dateYesterday.'/26_EXCEPCIONES_'.$dateYesterday.'.TXT';
