@@ -81,7 +81,16 @@ route::get('imei/creararc',[ImeiDuplicadosController::class,'crear_duplicados'])
 
 route::get('queue',function(Request $request){
     // dd($request->all());
-    $request->merge(['numServicio' => '']);
+    $mtb=$request->accion=="D"?'DIR':'BSP';
+    if($request->accionServicio=="RSP"){
+        $mts='RTV';
+    }else if($request->accionServicio=="SSP"){
+        $mts='SSP';
+    }else{
+        $mts='';
+    }
+    //valiudar si solo es suspencion o reactivacion / bloq o des
+    $request->merge(['numServicio' => '','motivo_blo_des_equi'=>$mtb,'motsupension_reactservicio'=>$mts]);
     FormatoDiecinueveJob::dispatch($request->all());
 
     return $request;

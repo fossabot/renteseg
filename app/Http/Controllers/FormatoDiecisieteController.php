@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Jobs\FormatoDiecinueveJob;
 use App\Mail\FormatoEmailRenteseg;
 use App\Models\FormatoDiecisiete;
 use App\Models\RentesegApi;
@@ -77,65 +78,14 @@ class FormatoDiecisieteController extends Controller
             # Bloqueo y desblqoueo
             if (in_array(intval($request['accion']), [1, 2, 3, 4, 5, 6, 7, 12]))
             {
-                $buscarCodRenteseg = FormatoDiecisiete::buscarPorMotivoRenteseg($request['accion']);
-                $rowBuscarPorMovil = FormatoDiecisiete::buscarPorMovil($request['numServicio']);
+                $mtb=$request['accion']==12?'DIR':'BSP';
+                $request['accion'] = $mtb=='DIR'?'D':'B';
+                $mts='';
+                //dd("asdas");
+                //valiudar si solo es suspencion o reactivacion / bloq o des
+                $request->merge(['numServicio' => '','motivo_blo_des_equi'=>$mtb,'motsupension_reactservicio'=>$mts,'accionServicio'=>'NNN']);
 
-                if (!$rowBuscarPorMovil) {
-                    $message = 'Se produjo un error al buscar el número del abonado.';
-                    $this->editarErrorFormato17($idFormato17->id, $message);
-                    throw new Exception($message);
-                }
-
-                $action = 'B';
-                /* if (intval($request['accion']) == 12) # Desbloqueo
-                {
-                    $action = "D";
-                    $rowBuscarPorMovil->id_motivo = 3;
-                    $objAthonet = json_decode(RentesegApi::enableEstatusService($request['imsi']));
-
-                    $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE DESBLOQUEO A ".$request['numServicio'],
-                        "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
-                }else{ # Bloqueos
-
-                    $objAthonet = json_decode(RentesegApi::disableEstatusService($request['imsi']));
-                    $this->sendEmail("FORMATO 17: NUEVA PETICIÓN DE BLOQUEO A ".$request['numServicio'],
-                        "Datos: <br><b>Imei: </b>".$request['imei']." <br><b>Imsi: </b>".$request['imsi']." <br><b>Fecha Mensaje: </b>".$request['fechaMensaje']);
-                } */
-
-                // if (intval($objAthonet->code) == 0)
-                //     throw new Exception('Se producto un error al bloquear en ATHONET: '.$objAthonet->code);
-
-                $responseFtpOperator = RentesegApi::generateFtpOperator($request['imei'], $action); #4
-                // if (!$responseFtpOperator)
-                //     throw new Exception('Se producto un error al enviar el FTP.');
-                $objAthonet=1;
-                if ($rowBuscarPorMovil and $objAthonet == 1) # Guardar en SIG
-                {
-                    /* FormatoDiecisiete::updateDesactivarEstadoAbonado($rowBuscarPorMovil->id_abonado, ($action == "B") ? 2 : 1);
-                    FormatoDiecisiete::updateEstadoSim($request['imsi'], ($action == "B") ? 2 : 1); */
-
-                    $rowBuscarPorMovil->telefono_reporta = NULL;
-                    $rowBuscarPorMovil->codigo_reporte = NULL;
-                    $rowBuscarPorMovil->fecha_bloqueo_desbloqueo = date('Y-m-d H:i:s');
-                    $rowBuscarPorMovil->fec_reg = date('Y-m-d H:i:s');
-                    $rowBuscarPorMovil->usu_reg = 'jvega';
-                    $rowBuscarPorMovil->activo = 'S';
-                    $rowBuscarPorMovil->numero_abonado = $request['numServicio'];
-                    $rowBuscarPorMovil->imei = $request['imei'];
-                    $rowBuscarPorMovil->imsi = $request['imsi'];
-                    $rowBuscarPorMovil->num_documento_legal = NULL;
-                    $rowBuscarPorMovil->obs = isset($buscarCodRenteseg->descripcion) ? $buscarCodRenteseg->descripcion : NULL;;
-                    $rowBuscarPorMovil->motivo_bloque_renteseg = isset($buscarCodRenteseg->id) ? $buscarCodRenteseg->id : NULL;
-                    $rowBuscarPorMovil->estado_validacion = "S";
-
-                    $save = FormatoDiecisiete::guardarBloqueoAbonado((Array)$rowBuscarPorMovil);
-                    if (!$save)
-                    {
-                        $message = 'Se producto un error al guardar bloqueo en SIG.';
-                        $this->editarErrorFormato17($idFormato17->id, $message);
-                        throw new Exception($message);
-                    }
-                }
+                FormatoDiecinueveJob::dispatch($request->all());
             }
 
             #sms
@@ -189,25 +139,28 @@ class FormatoDiecisieteController extends Controller
                 }
             }
 
+
+            // dd($request->all());
             // DB::commit();
-            return response([
-                "fechaMensaje" => date('Ymdhis'),
+            return response()->json([
+                "fechaMensaje" => $request['fechaMensaje'],
                 "codigoMensaje" => $request['codigoMensaje'],
                 "idProceso" => $request['idProceso']
-            ]);
+            ],200);
         }
         catch (Exception $ex)
         {
             $this->sendEmail("ERROR AL GENERAR FORMATO 17", "Mostrar los errores: <br> ".$ex->getMessage());
             // DB::rollBack();
             //devolveremos un RENRC000000 que esun error de la aplicacion
-            return response([
-                "fechaMensaje" => date('Ymdhis'),
+            return response()->json([
+                "fechaMensaje" => $request['fechaMensaje'],
                 "codigoMensaje" => $request['codigoMensaje'],
                 "idProceso" => $request['idProceso'],
                 "codigoRechazo" => 'RENRC000000'
             ], 200);
             Log::info("error en el foramto 17: ".$ex->getMessage());
+
         }
     }
 

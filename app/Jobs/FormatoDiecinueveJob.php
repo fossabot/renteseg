@@ -61,22 +61,40 @@ class FormatoDiecinueveJob implements ShouldQueue
             }
         }
 
-        $requestM = [
-            "fec_hor" => $this->data->fechaMensaje,
-            "codigo_mensaje" => $this->data->codigoMensaje,
-            "num_secuencial_renteseg" => $this->data->idProceso,
-            "num_servicio" => $this->data->numServicio,
-            "fec_hor_blo_des" => date('Ymdhis'),
-            "imei" => $this->data->imei,
-            "motivo_blo_des_equi"=>$this->data->accion=="D"?'RTV':'BAC',
-            "fec_hor_suspension"=>date('Ymdhis'),
-            "motsupension_reactservicio" => $this->data->accion=="D"?'RTV':'SAC',
+        if($this->data->accionServicio =='NAA' || $this->data->accionServicio =='NNN' ){
+            $requestM = [
+                "fec_hor" => $this->data->fechaMensaje,
+                "codigo_mensaje" => $this->data->codigoMensaje,
+                "num_secuencial_renteseg" => $this->data->idProceso,
+                "num_servicio" => $this->data->numServicio,
+                "fec_hor_blo_des" => date('Ymdhis'),
+                "imei" => $this->data->imei,
+                "motivo_blo_des_equi"=>$this->data->motivo_blo_des_equi,
+                "fec_hor_suspension"=>'',
+                "motsupension_reactservicio" => '',
 
-        ];
+            ];
+        }else{
+            $requestM = [
+                "fec_hor" => $this->data->fechaMensaje,
+                "codigo_mensaje" => $this->data->codigoMensaje,
+                "num_secuencial_renteseg" => $this->data->idProceso,
+                "num_servicio" => $this->data->numServicio,
+                "fec_hor_blo_des" => date('Ymdhis'),
+                "imei" => $this->data->imei,
+                "motivo_blo_des_equi"=>$this->data->motivo_blo_des_equi,
+                "fec_hor_suspension"=>date('Ymdhis'),
+                "motsupension_reactservicio" => $this->data->motsupension_reactservicio,
+
+            ];
+        }
+
+
 
         $requestBlock = new Request($requestM);
+        //Log::info([$requestBlock]);
         $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock));
-        Log::alert("Creando formato 19 para solicitud",["envio"=>$requestBlock,"respueta"=>$objResponse19]);
+        Log::alert("Creando formato 19 para solicitud",["envio"=>[$requestBlock],"respueta"=>[$objResponse19]]);
         return print_r($objResponse19);
         // Indicates if the batch has finished executing...
 

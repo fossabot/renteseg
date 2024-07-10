@@ -44,12 +44,12 @@ Route::get('/auth/realms/renteseg/protocol/openid-connect/token', function()
     ]);
 })->middleware('cliente');
 
-Route::post('/imei/authorization/report/user',[FormatoCincoController::class,'crear'])->middleware('cliente');
+Route::post('/imei/authorization/report/user',[FormatoCincoController::class,'crear']);
 
-Route::post('/imei/authorization/report', [FormatoCincoController::class,'crear'])->middleware('cliente');
+Route::post('/imei/authorization/report', [FormatoCincoController::class,'crear']);
 
 #Formato 17
-Route::post('/daily/validation', [FormatoDiecisieteController::class, 'create'])->middleware('cliente');
+Route::post('/daily/validation', [FormatoDiecisieteController::class, 'create']);
 
 // FIN APIS A SER CONSULTADAS POR RENTESEG //
 
