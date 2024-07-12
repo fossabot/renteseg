@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
 class CrearFormatosF3 implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-
+    public $timeout = 1200; // 20 minutos
     /**
      * Create a new job instance.
      *
