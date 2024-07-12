@@ -17,7 +17,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->job(new CrearFormatosF3());
+        // $schedule->job(new CrearFormatosF3());
+        CrearFormatosF3::dispatch()->onQueue('ra');
     }
 
     /**
