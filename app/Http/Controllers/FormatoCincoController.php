@@ -33,7 +33,12 @@ class FormatoCincoController extends Controller
         //valiudar si solo es suspencion o reactivacion / bloq o des
         $request->merge(['numServicio' => '','motivo_blo_des_equi'=>$mtb,'motsupension_reactservicio'=>$mts]);
 
-        FormatoDiecinueveJob::dispatch($request->all());
+        if($request->reproceso){
+
+            FormatoDiecinueveJob::dispatch($request->all())->onQueue('reprocesorenteseg');
+        }else{
+            FormatoDiecinueveJob::dispatch($request->all());
+        }
 
 
         // $consultaimei=EntelApi::consulta_entel($request->imei);

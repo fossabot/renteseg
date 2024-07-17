@@ -12,6 +12,7 @@ use App\Http\Controllers\FormatoOchoController;
 use App\Http\Controllers\FormatoOnceController;
 use App\Http\Controllers\FormatoUnoController;
 use App\Http\Controllers\RentesegApiController;
+use App\Http\Controllers\ReProcesoRentesegController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\test_api;
@@ -96,3 +97,9 @@ Route::get('/mensajetxt/{telefono}/{mensaje}', function($tele,$conte){
 Route::get('/rentesegGetSequencetest', [RentesegApiController::class, 'rentesegSecuenciatest']);
 Route::get('/pruebaF10', [FormatoDiezController::class, 'generarDataTest']);
 
+
+
+
+
+
+route::get('reproceso/renteseg',[ReProcesoRentesegController::class,'data']);

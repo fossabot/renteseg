@@ -84,8 +84,12 @@ class FormatoDiecisieteController extends Controller
                 //dd("asdas");
                 //valiudar si solo es suspencion o reactivacion / bloq o des
                 $request->merge(['numServicio' => '','motivo_blo_des_equi'=>$mtb,'motsupension_reactservicio'=>$mts,'accionServicio'=>'NNN']);
+                if($request->reproceso){
+                    FormatoDiecinueveJob::dispatch($request->all())->onQueue('reprocesorenteseg');
+                }else{
+                    FormatoDiecinueveJob::dispatch($request->all());
+                }
 
-                FormatoDiecinueveJob::dispatch($request->all());
             }
 
             #sms

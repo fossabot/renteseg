@@ -18,7 +18,8 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         // $schedule->job(new CrearFormatosF3());
-        CrearFormatosF3::dispatch()->onQueue('ra');
+        // $schedule->job(CrearFormatosF3::dispatch()->onConnection('sync'));
+        CrearFormatosF3::dispatch()->onConnection('sync');
     }
 
     /**
