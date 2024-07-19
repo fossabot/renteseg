@@ -94,8 +94,9 @@ class FormatoDiecinueveJob implements ShouldQueue
         $requestBlock = new Request($requestM);
         //Log::info([$requestBlock]);
         $objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock));
-        Log::alert("Creando formato 19 para solicitud",["envio"=>[$requestBlock],"respueta"=>[$objResponse19]]);
-        return print_r($objResponse19);
+        $mostrar=["envio"=>[$requestBlock],"respueta"=>[$objResponse19]];
+        Log::alert("Creando formato 19 para solicitud",$mostrar);
+        return print_r($mostrar);
         // Indicates if the batch has finished executing...
 
         //$objResponse19 = json_decode(FormatoDiecinueveController::store($requestBlock));
