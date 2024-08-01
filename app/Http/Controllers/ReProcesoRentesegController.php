@@ -19,14 +19,14 @@ class ReProcesoRentesegController extends Controller
         // return $datos;
         // dd($datos);
         foreach ($datos as $key => $value) {
-            // $token=RentesegApi::getToken();//obtenemos token de renteseg
-            // $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
+            $token=RentesegApi::getToken();//obtenemos token de renteseg
+            $sequenciaR=json_decode(RentesegApi::getSecuencia($token["token"])["response"]);//llamamos a la api para obtener la fecha del proceso y el id de proceso
             $request = new Request($value->content['payload']);
-            // $request->idProceso=$sequenciaR->idProceso;
-            // $request->fechaMensaje=$sequenciaR->fechaMensaje;
+            $request['idProceso']=$sequenciaR->idProceso;
+            $request['fechaMensaje']=$sequenciaR->fechaMensaje;
             $request->merge(['reproceso'=>'s']);
             $formre= new AutoReport($request->all());
-            //dd($request);
+            // dd($request->all(),$value->content['payload'],$sequenciaR);
             if($value->content['uri']=='/api/v1/daily/validation'){
 
 
