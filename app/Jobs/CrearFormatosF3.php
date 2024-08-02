@@ -22,7 +22,7 @@ class CrearFormatosF3 implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     // public $timeout = 240000; // 20 minutos
 
-
+    public $timeout = 1200;
     // public $connection = 'sync'; // Conexión de cola
 
     /**
