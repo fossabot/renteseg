@@ -173,7 +173,7 @@ class FormatoOnceController extends Controller
             Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com', 'sigilvilcaj@gmail.com'])->send(new FormatoEmailRenteseg($datos));
 
             $descripcionFila = "";
-            $rowsFormatOnce = FormatoOnce::whereDate('fecha_creacion', date('Ymd'))->where('subsana', 'N')->get();
+            $rowsFormatOnce = FormatoOnce::whereDate('fecha_creacion', date('Ymd'))->where('subsana', 'N')->orderBy('num_fila','asc')->get();
             foreach ($rowsFormatOnce as $key => $rowFormatOnce)
             {
                 $fila = $rowFormatOnce->num_fila;
@@ -230,5 +230,38 @@ class FormatoOnceController extends Controller
         }
 
         return "$number".($sum * 9) % 10;
+    }
+
+
+
+    public function crearsub() {
+        $descripcionFila = "";
+        $fecha=date('Ymd');
+        $i=0;
+        $rowsFormatOnce = FormatoOnce::whereDate('fecha_creacion', $fecha)->where('ruta_sftp', 'ERROR')->orderBy('num_fila','asc')->get();
+        foreach ($rowsFormatOnce as $key => $rowFormatOnce)
+        {
+            $i++;
+            $fila = str_pad($i, 8, "0", STR_PAD_LEFT);
+            $numeroTelf = $rowFormatOnce->num_servicio;
+            // $imei = $rowFormatOnce->imei;
+            $imei_luhn = $rowFormatOnce->imei_luhn;
+            $fecHorVinculacion = $rowFormatOnce->fec_hor_vinculacion;
+            $imsi = $rowFormatOnce->imsi;
+            $tipoAbonado = $rowFormatOnce->tipo_abonado;
+            $tipoDocLegal = $rowFormatOnce->tipo_doc_legal;
+            $numDocumento = $rowFormatOnce->numdocumento;
+            $codigoSubsanacion = $rowFormatOnce->codigo_subsanacion;
+
+            $descripcionFila .= "$fila|$numeroTelf|$imei_luhn|$fecHorVinculacion|$imsi|$tipoAbonado|$tipoDocLegal|$numDocumento|$codigoSubsanacion";
+            if ($key < count($rowsFormatOnce) - 1)
+                $descripcionFila .= "\n";
+        }
+
+        $media = '';
+         // Storage::disk('sftp_claro')->put('Bloqueo_IMEI/IN/F11/26_VINSERVIMEI_'.$dateYesterday.'.txt', $descripcionFila);
+        // if (!empty($descripcionFila)){}
+        $fileName = $fecha.'/26_VINSERVIMEI_'.$fecha.'_SUB.TXT';
+        $media = Storage::disk('public')->put($fileName, $descripcionFila);
     }
 }
