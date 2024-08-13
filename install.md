@@ -1,6 +1,7 @@
+# cambiar de rama
+    git checkout -victordev
 # instalar composer
 situarte en la carpeta del proyecto y ejecutar el comando : composer install
-
 # darle permisos a la carpeta
     chmod 777 -R renteseg
 # crear el archivo de variables de entorno
@@ -20,4 +21,4 @@ situarte en la carpeta del proyecto y ejecutar el comando : composer install
         /oauth/token
 # necesitmaos crear las claves para genere el token en la api 
     php artisan passport:keys
-# 
+
