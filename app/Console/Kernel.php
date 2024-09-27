@@ -3,6 +3,8 @@
 namespace App\Console;
 
 use App\Jobs\CrearFormatosF3;
+use App\Jobs\ValidarArchivosRenteseg;
+use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -19,7 +21,21 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         // $schedule->job(new CrearFormatosF3());
         // $schedule->job(CrearFormatosF3::dispatch()->onConnection('sync'));
-        CrearFormatosF3::dispatch()->onConnection('sync');
+        $date = Carbon::now();
+        $hora = $date->format('H');
+        $dateYesterday = $date->format('YMD');
+        if($hora>6 and $hora<10){
+            //dd($hora);
+            ValidarArchivosRenteseg::dispatch()->onConnection('sync');
+
+        }else if($hora<=5){
+            CrearFormatosF3::dispatch()->onConnection('sync');
+            //dd('creamos formato fase3');
+        }
+        else{
+            dd("estas despues de horario");
+        }
+
     }
 
     /**

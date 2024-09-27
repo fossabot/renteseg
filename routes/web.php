@@ -4,10 +4,12 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 use App\Http\Controllers\CrearHashController;
+use App\Http\Controllers\FormatoOnceController;
 use App\Http\Controllers\ImeiDuplicadosController;
 use App\Http\Controllers\SftpRentesegController;
 use App\Http\Controllers\test_api;
 use App\Jobs\FormatoDiecinueveJob;
+use App\Models\FormatoOnce;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
@@ -72,7 +74,7 @@ Route::get('/hashcompres/{fecha}',[CrearHashController::class,'hash_sig_gz']);
 
 
 Route::get('/sftp/renteseg',[SftpRentesegController::class,'index']);
-
+Route::get('/sub/vin',[FormatoOnceController::class,'crearsub']);
 route::get('imei/duplicado',[ImeiDuplicadosController::class,'obtenersospechosos']);
 route::get('imei/valida',[ImeiDuplicadosController::class,'validar_sospechosos_fecha']);
 route::get('imei/creararc',[ImeiDuplicadosController::class,'crear_duplicados']);

@@ -50,7 +50,9 @@ class FormatoUno extends Model
         'fecha_declarado',
         'subsana',
         'num_servicio_anterior',
-        'codigo_subsanacion'
+        'codigo_subsanacion',
+        'ruta_sftp',
+        'codigo_error_sftp'
     ];
 
     public static function getLastImeiWithView($fecha)
