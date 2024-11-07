@@ -24,7 +24,7 @@ class Kernel extends ConsoleKernel
         $date = Carbon::now();
         $hora = $date->format('H');
         $dateYesterday = $date->format('YMD');
-        if($hora>6 and $hora<10){
+        if($hora>6 and $hora<12){
             //dd($hora);
             ValidarArchivosRenteseg::dispatch()->onConnection('sync');
 

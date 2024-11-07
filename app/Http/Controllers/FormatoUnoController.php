@@ -90,7 +90,12 @@ class FormatoUnoController extends Controller
                 $imeiModificado = $viewImei->imei_modificado;
 
                 $imei_luhn = $imeiModificado==''? '':$this->cambiarImeiLuhn($imeiModificado);
-
+                //ACTUALIZACION -PORTABILIDAD 
+                if (substr($numServicioTelef, 0, 3) == '926') {
+                        $tipoContratacion = '1';
+                    } else {
+                        $tipoContratacion = '2';
+                    }
                 // CAMPO 1
                 if (strlen($numFila) == 8 and is_numeric($numFila)){
                     array_push($success, 1);
@@ -500,7 +505,7 @@ class FormatoUnoController extends Controller
                 'type_subject' => $asuntoMail,
                 'message' => $bodyMail
             ];
-            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['alert@dolphin.pe', 'soporte@dolphin.pe'])->send(new FormatoEmailRenteseg($datos));
             DB::commit();
             return response(['state' => 1 , 'message' => "Formato RA generado correctamente, ".count($rowsFormatOne)." registros.","errors" => implode('</br> ', $errors), 'media' => $media]);
 
@@ -510,7 +515,7 @@ class FormatoUnoController extends Controller
                 'type_subject' => 'ERROR AL GENERAR FORMATO RA',
                 'message' => "Mostrar los errores: <br> ".implode(' </br> ',$errors).' <br><strong>Obervaciones: </strong>'.$ex->getMessage()
             ];
-            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['alert@dolphin.pe', 'soporte@dolphin.pe'])->send(new FormatoEmailRenteseg($datos));
             DB::rollback();
             return response(['error' => $ex->getMessage()], 400);
         }

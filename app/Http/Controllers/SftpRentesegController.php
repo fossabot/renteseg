@@ -69,7 +69,7 @@ class SftpRentesegController extends Controller
                 'type_subject' =>'validacion de archivos en servidor sft rentenseg f3',
                 'message' => count($estado_archivos)>0?"Ruta de los archivos subidos: ".implode(' </br> ',$estado_archivos):'Aun no se procesan los archivos'
             ];
-            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['alert@dolphin.pe', 'jhuaca@dolphin.pe'])->send(new FormatoEmailRenteseg($datos));
             // dd($estado_p,$estado_e,$rutas[$archivo[1]]);
             // dd($estado_archivos);
             return $estado_archivos;

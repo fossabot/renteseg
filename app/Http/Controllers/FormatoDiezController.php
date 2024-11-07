@@ -89,7 +89,7 @@ class FormatoDiezController extends Controller
                 'type_subject' => "ERRORES DE 26_DESVIN_$fecha.TXT",
                 'message' => $bodyMail
             ];
-            Mail::to(['danzt159vdga9@gmail.com', 'danzt159_ag@hotmail.com'])->send(new FormatoEmailRenteseg($datos));
+            Mail::to(['alert@dolphin.pe', 'jhuaca@dolphin.pe'])->send(new FormatoEmailRenteseg($datos));
         }
 
         $this->generarFormato($fecha, $dateYesterday);

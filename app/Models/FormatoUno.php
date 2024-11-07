@@ -166,7 +166,7 @@ class FormatoUno extends Model
             from cdr_control.cdr_imsi_imei_realtime
             group by msisdn
         )
-        as b on a.fecha_vincula =b.fecha_max order by fecha_vincula
+        as b on a.fecha_vincula =b.fecha_max and a.msisdn = b.msisdn order by fecha_vincula
         ) as x
         on x.msisdn=right(y.msisdn,9)
         where DATE(y.abo_fec_act) < '$fecha'
