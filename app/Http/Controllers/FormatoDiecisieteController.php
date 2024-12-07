@@ -28,7 +28,7 @@ class FormatoDiecisieteController extends Controller
                 "codigoMensaje" => "required",
                 "idProceso" => "required|max:20",
                 "numServicio" => "required|digits:9|integer",
-                "imei" => "required|digits:15|integer",
+                "imei" => "required|digits:15|numeric",
                 "imsi" => "required|digits:15|integer",
                 "accion" => "required"
             ],[
