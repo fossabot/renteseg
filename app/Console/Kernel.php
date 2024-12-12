@@ -22,7 +22,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         // $schedule->job(new CrearFormatosF3());
         // $schedule->job(CrearFormatosF3::dispatch()->onConnection('sync'));
-        $schedule->command('telescope:prune')->daily();
+        
         $date = Carbon::now();
         $hora = $date->format('H');
         $dateYesterday = $date->format('YMD');
