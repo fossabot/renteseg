@@ -200,114 +200,115 @@ class FormatoOnce extends Model
         order by x.fecha_vincula";
         return DB::connection('pgsql_cdr')->select($query);
     }*/
-    public static function getAllChangesForDayjulio($date)
-    {
-            // Versión 1: Con tablas temporales (recomendada para grandes volúmenes)
-            $tempTableQuery = "
-                -- Crear tabla temporal con IMSIs del día
-                CREATE TEMP TABLE IF NOT EXISTS temp_daily_imsis AS
-                SELECT DISTINCT serverimsi as imsi
-                FROM public.cdr_pgw 
-                WHERE timeofreport::date = '$date' 
-                AND serverimsi IS NOT NULL;
-                
-                -- Crear índice para mejorar joins
-                CREATE INDEX IF NOT EXISTS idx_temp_daily_imsis ON temp_daily_imsis(imsi);
-            ";
-            
-            $mainQuery = "
-                WITH latest_imsi_imei AS (
-                    -- Obtener el registro más reciente por MSISDN
-                    SELECT DISTINCT ON (rt.msisdn)
-                        rt.msisdn,
-                        rt.imsi,
-                        rt.imei,
-                        rt.tac,
-                        rt.brand_name as marca,
-                        rt.model_name as modelo,
-                        rt.fecha_vincula
-                    FROM cdr_control.cdr_imsi_imei_realtime rt
-                    INNER JOIN temp_daily_imsis tdi ON rt.imsi = tdi.imsi
-                    ORDER BY rt.msisdn, rt.fecha_vincula DESC
-                ),
-                remote_data AS (
-                    -- Datos de la base remota
-                    SELECT * FROM dblink(
-                        'dbname=sig host=10.1.129.143 user=postgres password=s3nd3r0',
-                        'SELECT id_cliente, razon_social, c_id_documento, c_tipo_persona, c_num_doc, 
-                                c_id_doc_legal_rent, nacionalidad, c_nombres, c_ape_paterno, c_ape_materno,
-                                id_contrato, id_modalidad_contrato, co_fec_reg, co_fecha_alta, id_abonado,
-                                co_codigo, id_sim, id_abonado_estado, abo_fec_act, abo_fec_reg, abo_fecha_baja,
-                                msisdn, abo_activo, imsi, abo_sim_estado, id_contacto, cc_id_documento,
-                                cc_num_documento, cc_id_doc_legal_rent, cc_nombres, cc_ape_paterno, cc_ape_materno,
-                                cc_activo, id_motivo_suspension, abo_asu_codigo, fecha_suspencion, asu_activo,
-                                id_motivo_baja, abo_aba_codigo, fecha_baja, aba_activo, destino, cc_cliente_demo, id_contrato_estado
-                        FROM omv.vs_cli_con_abo_cont_abo_asu_abo_aba 
-                        WHERE id_abonado_estado <> 5'
-                    ) AS rd(
-                        id_cliente integer, razon_social varchar(100), c_id_documento varchar(1),
-                        c_tipo_persona varchar(20), c_num_doc varchar(11), c_id_doc_legal_rent varchar(2),
-                        nacionalidad varchar(3), c_nombres varchar(60), c_ape_paterno varchar(40),
-                        c_ape_materno varchar(40), id_contrato integer, id_modalidad_contrato varchar(1),
-                        co_fec_reg timestamp, co_fecha_alta timestamp, id_abonado integer,
-                        co_codigo varchar(100), id_sim integer, id_abonado_estado integer,
-                        abo_fec_act timestamp, abo_fec_reg timestamp, abo_fecha_baja timestamp,
-                        msisdn varchar(11), abo_activo varchar(1), imsi varchar(15),
-                        abo_sim_estado integer, id_contacto integer, cc_id_documento integer,
-                        cc_num_documento varchar(11), cc_id_doc_legal_rent varchar(2),
-                        cc_nombres varchar(100), cc_ape_paterno varchar(100), cc_ape_materno varchar(100),
-                        cc_activo varchar(1), id_motivo_suspension integer, abo_asu_codigo varchar(3),
-                        fecha_suspencion timestamp, asu_activo varchar(1), id_motivo_baja integer,
-                        abo_aba_codigo varchar(3), fecha_baja timestamp, aba_activo varchar(1),
-                        destino varchar, cc_cliente_demo text, id_contrato_estado integer
-                    )
+public static function getAllChangesForDayjulio($date)
+{
+    try {
+        // Configurar parámetros de rendimiento para la sesión actual
+        DB::connection('pgsql_cdr')->statement("SET work_mem = '512MB'");
+        DB::connection('pgsql_cdr')->statement("SET effective_cache_size = '4GB'");
+        DB::connection('pgsql_cdr')->statement("SET random_page_cost = 1.1");
+
+        // 1️⃣ Crear tabla temporal con los IMSIs del día
+        $tempTableCreate = "
+            CREATE TEMP TABLE IF NOT EXISTS temp_daily_imsis AS
+            SELECT DISTINCT serverimsi AS imsi
+            FROM public.cdr_pgw
+            WHERE timeofreport::date = '$date'
+            AND serverimsi IS NOT NULL
+        ";
+        DB::connection('pgsql_cdr')->statement($tempTableCreate);
+
+        // 2️⃣ Crear índice para mejorar el JOIN (se ejecuta en statement separado)
+        $tempTableIndex = "
+            CREATE INDEX IF NOT EXISTS idx_temp_daily_imsis ON temp_daily_imsis(imsi)
+        ";
+        DB::connection('pgsql_cdr')->statement($tempTableIndex);
+
+        // 3️⃣ Query principal usando la tabla temporal
+        $mainQuery = "
+            WITH latest_imsi_imei AS (
+                SELECT DISTINCT ON (rt.msisdn)
+                    rt.msisdn,
+                    rt.imsi,
+                    rt.imei,
+                    rt.tac,
+                    rt.brand_name AS marca,
+                    rt.model_name AS modelo,
+                    rt.fecha_vincula
+                FROM cdr_control.cdr_imsi_imei_realtime rt
+                INNER JOIN temp_daily_imsis tdi ON rt.imsi = tdi.imsi
+                ORDER BY rt.msisdn, rt.fecha_vincula DESC
+            ),
+            remote_data AS (
+                SELECT * FROM dblink(
+                    'dbname=sig host=10.1.129.143 user=postgres password=s3nd3r0',
+                    'SELECT id_cliente, razon_social, c_id_documento, c_tipo_persona, c_num_doc, 
+                            c_id_doc_legal_rent, nacionalidad, c_nombres, c_ape_paterno, c_ape_materno,
+                            id_contrato, id_modalidad_contrato, co_fec_reg, co_fecha_alta, id_abonado,
+                            co_codigo, id_sim, id_abonado_estado, abo_fec_act, abo_fec_reg, abo_fecha_baja,
+                            msisdn, abo_activo, imsi, abo_sim_estado, id_contacto, cc_id_documento,
+                            cc_num_documento, cc_id_doc_legal_rent, cc_nombres, cc_ape_paterno, cc_ape_materno,
+                            cc_activo, id_motivo_suspension, abo_asu_codigo, fecha_suspencion, asu_activo,
+                            id_motivo_baja, abo_aba_codigo, fecha_baja, aba_activo, destino, cc_cliente_demo, id_contrato_estado
+                    FROM omv.vs_cli_con_abo_cont_abo_asu_abo_aba 
+                    WHERE id_abonado_estado <> 5'
+                ) AS rd(
+                    id_cliente integer, razon_social varchar(100), c_id_documento varchar(1),
+                    c_tipo_persona varchar(20), c_num_doc varchar(11), c_id_doc_legal_rent varchar(2),
+                    nacionalidad varchar(3), c_nombres varchar(60), c_ape_paterno varchar(40),
+                    c_ape_materno varchar(40), id_contrato integer, id_modalidad_contrato varchar(1),
+                    co_fec_reg timestamp, co_fecha_alta timestamp, id_abonado integer,
+                    co_codigo varchar(100), id_sim integer, id_abonado_estado integer,
+                    abo_fec_act timestamp, abo_fec_reg timestamp, abo_fecha_baja timestamp,
+                    msisdn varchar(11), abo_activo varchar(1), imsi varchar(15),
+                    abo_sim_estado integer, id_contacto integer, cc_id_documento integer,
+                    cc_num_documento varchar(11), cc_id_doc_legal_rent varchar(2),
+                    cc_nombres varchar(100), cc_ape_paterno varchar(100), cc_ape_materno varchar(100),
+                    cc_activo varchar(1), id_motivo_suspension integer, abo_asu_codigo varchar(3),
+                    fecha_suspencion timestamp, asu_activo varchar(1), id_motivo_baja integer,
+                    abo_aba_codigo varchar(3), fecha_baja timestamp, aba_activo varchar(1),
+                    destino varchar, cc_cliente_demo text, id_contrato_estado integer
                 )
-                SELECT
-                    lie.msisdn as numero_telefonico,
-                    CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN 2 ELSE 1 END as tipo_abonado,
-                    CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN '' ELSE rd.c_nombres END as nombre_abonado,
-                    CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN '' ELSE rd.c_ape_paterno END as ape_pat_abonado,
-                    CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN '' ELSE rd.c_ape_materno END as ape_mat_abonado,
-                    CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN rd.razon_social ELSE '' END as razon_social,
-                    rd.c_id_doc_legal_rent as tipo_documento_abonado,
-                    rd.c_num_doc as num_documento_abonado,
-                    CASE WHEN lie.fecha_vincula IS NOT NULL THEN lie.imsi ELSE '' END as imsi,
-                    TO_CHAR(rd.abo_fec_reg, 'YYYYMMDDHHMISS') as fecha_activacion,
-                    '0' || rd.id_abonado_estado::varchar as estado_servicio,
-                    CASE WHEN lie.fecha_vincula IS NOT NULL THEN 1 ELSE 2 END as vinculacion_servicio,
-                    TRIM(LEFT(lie.imei, 15)) as imei,
-                    TRIM(LEFT(lie.imei, 14)) as imei_modificado,
-                    TO_CHAR(lie.fecha_vincula, 'YYYYMMDDHHMISS') as fecha_vincula,
-                    TO_CHAR(lie.fecha_vincula, 'YYYYMMDDHHMISS') as fecha_hora_primera_vinculacion,
-                    lie.fecha_vincula as fecha_vincula_raw,
-                    rd.co_fec_reg
-                FROM latest_imsi_imei lie
-                INNER JOIN remote_data rd ON lie.imsi = rd.imsi
-                WHERE lie.imsi IS NOT NULL
-                ORDER BY lie.fecha_vincula;
-                
-                -- Limpiar tabla temporal
-                DROP TABLE IF EXISTS temp_daily_imsis;
-            ";
-            
-            try {
-                // Configurar parámetros de rendimiento
-                DB::connection('pgsql_cdr')->statement("SET work_mem = '512MB'");
-                DB::connection('pgsql_cdr')->statement("SET effective_cache_size = '4GB'");
-                DB::connection('pgsql_cdr')->statement("SET random_page_cost = 1.1");
-                
-                // Crear tabla temporal
-                DB::connection('pgsql_cdr')->statement($tempTableQuery);
-                
-                // Ejecutar query principal
-                return DB::connection('pgsql_cdr')->select($mainQuery);
-                
-            } catch (\Exception $e) {
-                // Limpiar en caso de error
-                DB::connection('pgsql_cdr')->statement("DROP TABLE IF EXISTS temp_daily_imsis");
-                throw $e;
-            }
+            )
+            SELECT
+                lie.msisdn AS numero_telefonico,
+                CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN 2 ELSE 1 END AS tipo_abonado,
+                CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN '' ELSE rd.c_nombres END AS nombre_abonado,
+                CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN '' ELSE rd.c_ape_paterno END AS ape_pat_abonado,
+                CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN '' ELSE rd.c_ape_materno END AS ape_mat_abonado,
+                CASE WHEN TRIM(rd.c_tipo_persona) = 'JURIDICA' THEN rd.razon_social ELSE '' END AS razon_social,
+                rd.c_id_doc_legal_rent AS tipo_documento_abonado,
+                rd.c_num_doc AS num_documento_abonado,
+                CASE WHEN lie.fecha_vincula IS NOT NULL THEN lie.imsi ELSE '' END AS imsi,
+                TO_CHAR(rd.abo_fec_reg, 'YYYYMMDDHHMISS') AS fecha_activacion,
+                '0' || rd.id_abonado_estado::varchar AS estado_servicio,
+                CASE WHEN lie.fecha_vincula IS NOT NULL THEN 1 ELSE 2 END AS vinculacion_servicio,
+                TRIM(LEFT(lie.imei, 15)) AS imei,
+                TRIM(LEFT(lie.imei, 14)) AS imei_modificado,
+                TO_CHAR(lie.fecha_vincula, 'YYYYMMDDHHMISS') AS fecha_vincula,
+                TO_CHAR(lie.fecha_vincula, 'YYYYMMDDHHMISS') AS fecha_hora_primera_vinculacion,
+                lie.fecha_vincula AS fecha_vincula_raw,
+                rd.co_fec_reg
+            FROM latest_imsi_imei lie
+            INNER JOIN remote_data rd ON lie.imsi = rd.imsi
+            WHERE lie.imsi IS NOT NULL
+            ORDER BY lie.fecha_vincula
+        ";
+
+        $results = DB::connection('pgsql_cdr')->select($mainQuery);
+
+        // 4️⃣ Limpiar tabla temporal al terminar
+        DB::connection('pgsql_cdr')->statement("DROP TABLE IF EXISTS temp_daily_imsis");
+
+        return $results;
+
+    } catch (\Exception $e) {
+        // Limpiar en caso de error
+        DB::connection('pgsql_cdr')->statement("DROP TABLE IF EXISTS temp_daily_imsis");
+        throw $e;
     }
+}
+
 }
 
 
