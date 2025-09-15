@@ -199,8 +199,8 @@ class FormatoOnce extends Model
         where x.imsi is not null
         order by x.fecha_vincula";
         return DB::connection('pgsql_cdr')->select($query);
-    }*/
-public static function getAllChangesForDayjulio($date)
+    }
+/*public static function getAllChangesForDayjulio($date)
 {
     try {
         // ⚙️ Configurar parámetros de rendimiento para esta sesión
@@ -245,7 +245,7 @@ public static function getAllChangesForDayjulio($date)
             remote_data AS (
                 SELECT * FROM dblink(
                     'dbname=sig host=10.1.129.143 user=postgres password=s3nd3r0',
-                    'SELECT id_cliente, razon_social, c_id_documento, c_tipo_persona, c_num_doc, 
+                    'SELECT id_cliente, razon_social, c_id_documento, c_tipo_persona, c_num_doc,
                             c_id_doc_legal_rent, nacionalidad, c_nombres, c_ape_paterno, c_ape_materno,
                             id_contrato, id_modalidad_contrato, co_fec_reg, co_fecha_alta, id_abonado,
                             co_codigo, id_sim, id_abonado_estado, abo_fec_act, abo_fec_reg, abo_fecha_baja,
@@ -253,7 +253,7 @@ public static function getAllChangesForDayjulio($date)
                             cc_num_documento, cc_id_doc_legal_rent, cc_nombres, cc_ape_paterno, cc_ape_materno,
                             cc_activo, id_motivo_suspension, abo_asu_codigo, fecha_suspencion, asu_activo,
                             id_motivo_baja, abo_aba_codigo, fecha_baja, aba_activo, destino, cc_cliente_demo, id_contrato_estado
-                    FROM omv.vs_cli_con_abo_cont_abo_asu_abo_aba 
+                    FROM omv.vs_cli_con_abo_cont_abo_asu_abo_aba
                     WHERE id_abonado_estado <> 5'
                 ) AS rd(
                     id_cliente integer, razon_social varchar(100), c_id_documento varchar(1),
@@ -310,7 +310,28 @@ public static function getAllChangesForDayjulio($date)
         DB::connection('pgsql_cdr')->statement("DROP TABLE IF EXISTS temp_daily_imsis");
         throw $e;
     }
-}
+}*/
+        public static function getAllChangesForDayjulio($date)
+        {
+            $query = "
+                select
+                    msisdn as numero_telefonico,
+                    trim(left(imei,15)) as imei,
+                    trim(left(imei,14)) as imei_modificado,
+                    fecha_vincula as fecha_hora_primera_vinculacion,
+                    imsi,
+                    vt.tipo_abonado,
+                    vt.tipo_documento_abonado,
+                    vt.num_documento_abonado
+                from cdr_imsi_imei_realtime ciir
+                left join vinc_temporal vt
+                    on trim(ciir.imsi) = trim(vt.imsi_abona)
+                where date(ciir.fecha_vincula) = date ?
+            ";
+
+            return DB::connection('pgsql_cdr')->select($query, [$date]);
+        }
+
 
 }
 
