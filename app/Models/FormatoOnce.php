@@ -203,14 +203,17 @@ class FormatoOnce extends Model
 public static function getAllChangesForDayjulio($date)
 {
     try {
-        // Configurar parámetros de rendimiento para la sesión actual
+        // ⚙️ Configurar parámetros de rendimiento para esta sesión
         DB::connection('pgsql_cdr')->statement("SET work_mem = '512MB'");
         DB::connection('pgsql_cdr')->statement("SET effective_cache_size = '4GB'");
         DB::connection('pgsql_cdr')->statement("SET random_page_cost = 1.1");
 
-        // 1️⃣ Crear tabla temporal con los IMSIs del día
+        // 1️⃣ Borrar tabla temporal si existe (por compatibilidad con PG < 9.5)
+        DB::connection('pgsql_cdr')->statement("DROP TABLE IF EXISTS temp_daily_imsis");
+
+        // 2️⃣ Crear tabla temporal
         $tempTableCreate = "
-            CREATE TEMP TABLE IF NOT EXISTS temp_daily_imsis AS
+            CREATE TEMP TABLE temp_daily_imsis AS
             SELECT DISTINCT serverimsi AS imsi
             FROM public.cdr_pgw
             WHERE timeofreport::date = '$date'
@@ -218,13 +221,13 @@ public static function getAllChangesForDayjulio($date)
         ";
         DB::connection('pgsql_cdr')->statement($tempTableCreate);
 
-        // 2️⃣ Crear índice para mejorar el JOIN (se ejecuta en statement separado)
+        // 3️⃣ Crear índice para mejorar el JOIN
         $tempTableIndex = "
-            CREATE INDEX IF NOT EXISTS idx_temp_daily_imsis ON temp_daily_imsis(imsi)
+            CREATE INDEX idx_temp_daily_imsis ON temp_daily_imsis(imsi)
         ";
         DB::connection('pgsql_cdr')->statement($tempTableIndex);
 
-        // 3️⃣ Query principal usando la tabla temporal
+        // 4️⃣ Query principal usando la tabla temporal
         $mainQuery = "
             WITH latest_imsi_imei AS (
                 SELECT DISTINCT ON (rt.msisdn)
@@ -297,7 +300,7 @@ public static function getAllChangesForDayjulio($date)
 
         $results = DB::connection('pgsql_cdr')->select($mainQuery);
 
-        // 4️⃣ Limpiar tabla temporal al terminar
+        // 5️⃣ Limpiar tabla temporal al finalizar
         DB::connection('pgsql_cdr')->statement("DROP TABLE IF EXISTS temp_daily_imsis");
 
         return $results;
