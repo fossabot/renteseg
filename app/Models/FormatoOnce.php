@@ -318,15 +318,15 @@ class FormatoOnce extends Model
                     msisdn as numero_telefonico,
                     trim(left(imei,15)) as imei,
                     trim(left(imei,14)) as imei_modificado,
-                    fecha_vincula as fecha_hora_primera_vinculacion,
+                    to_char(fecha_vincula , 'YYYYMMDDHHMISS') as fecha_hora_primera_vinculacion,
                     imsi,
                     vt.tipo_abonado,
                     vt.tipo_documento_abonado,
                     vt.num_documento_abonado
-                from cdr_imsi_imei_realtime ciir
-                left join vinc_temporal vt
+                from cdr_control.cdr_imsi_imei_realtime ciir
+                 join cdr_control.vinc_temporal vt
                     on trim(ciir.imsi) = trim(vt.imsi_abona)
-                where date(ciir.fecha_vincula) = date ?
+                where ciir.fecha_vincula::date =  ?
             ";
 
             return DB::connection('pgsql_cdr')->select($query, [$date]);

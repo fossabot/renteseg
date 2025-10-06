@@ -30,7 +30,7 @@ class Kernel extends ConsoleKernel
             //dd($hora);
             ValidarArchivosRenteseg::dispatch()->onConnection('sync');
 
-        }else if($hora<=5){
+        }else if($hora<=15){
             CrearFormatosF3::dispatch()->onConnection('sync');
             //dd('creamos formato fase3');
         }
